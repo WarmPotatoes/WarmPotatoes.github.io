@@ -1,0 +1,40 @@
+{
+  "title": "Roozengarde",
+  "year": "2024",
+  "order": 5,
+  "hidden": false,
+  "cover": "cover.jpg",
+  "photos": [
+    {
+      "image": "roozengarde-01.jpg"
+    },
+    {
+      "image": "roozengarde-02.jpg"
+    },
+    {
+      "image": "roozengarde-03.jpg"
+    },
+    {
+      "image": "roozengarde-04.jpg"
+    },
+    {
+      "image": "roozengarde-05.jpg"
+    },
+    {
+      "image": "roozengarde-06.jpg"
+    }
+  ],
+  "layout": {
+    "seed": 3,
+    "title_from": 7,
+    "title_to": 12,
+    "title_rows": 1,
+    "shapes": [
+      15,
+      18,
+      16
+    ],
+    "spacing": 20,
+    "jitter": 8
+  }
+}

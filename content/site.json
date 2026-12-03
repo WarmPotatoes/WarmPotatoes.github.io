@@ -1,0 +1,38 @@
+{
+  "name": "Alexei Chachkov",
+  "description": "Photographs by Alexei Chachkov.",
+  "site_url": "",
+  "bio": "Visual storyteller and outdoors fanatic. For projects, prints or just to say hello.",
+  "email": "alexeichachkovphotography@gmail.com",
+  "links": [
+    {
+      "label": "Instagram",
+      "handle": "@alexeisee_",
+      "url": "https://www.instagram.com/alexeisee_"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "in/alexeichachkov",
+      "url": "https://linkedin.com/in/alexeichachkov"
+    },
+    {
+      "label": "Portfolio",
+      "handle": "alexeisee.myportfolio.com",
+      "url": "http://alexeisee.myportfolio.com/"
+    }
+  ],
+  "support_heading": "Support the work",
+  "support_links": [
+    {
+      "label": "Venmo",
+      "handle": "@Alexei-Chachkov",
+      "url": "https://venmo.com/u/Alexei-Chachkov"
+    },
+    {
+      "label": "Buy me a coffee",
+      "handle": "buymeacoffee.com/alexeisee",
+      "url": "https://buymeacoffee.com/alexeisee"
+    }
+  ],
+  "contact_footer": "© Alexei Chachkov. All photographs his own."
+}

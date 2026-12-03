@@ -1,0 +1,108 @@
+{
+  "title": "Italy",
+  "year": "2024",
+  "order": 7,
+  "hidden": false,
+  "cover": "cover.jpg",
+  "photos": [
+    {
+      "image": "italy-01.jpg"
+    },
+    {
+      "image": "italy-02.jpg"
+    },
+    {
+      "image": "italy-03.jpg"
+    },
+    {
+      "image": "italy-04.jpg"
+    },
+    {
+      "image": "italy-05.jpg"
+    },
+    {
+      "image": "italy-06.jpg"
+    },
+    {
+      "image": "italy-07.jpg"
+    },
+    {
+      "image": "italy-08.jpg"
+    },
+    {
+      "image": "italy-09.jpg"
+    },
+    {
+      "image": "italy-10.jpg"
+    },
+    {
+      "image": "italy-11.jpg"
+    },
+    {
+      "image": "italy-12.jpg"
+    },
+    {
+      "image": "italy-13.jpg"
+    },
+    {
+      "image": "italy-14.jpg"
+    },
+    {
+      "image": "italy-15.jpg"
+    },
+    {
+      "image": "italy-16.jpg"
+    },
+    {
+      "image": "italy-17.jpg"
+    },
+    {
+      "image": "italy-18.jpg"
+    },
+    {
+      "image": "italy-19.jpg"
+    },
+    {
+      "image": "italy-20.jpg"
+    },
+    {
+      "image": "italy-21.jpg"
+    },
+    {
+      "image": "italy-22.jpg"
+    },
+    {
+      "image": "italy-23.jpg"
+    },
+    {
+      "image": "italy-24.jpg"
+    },
+    {
+      "image": "italy-25.jpg"
+    },
+    {
+      "image": "italy-26.jpg"
+    },
+    {
+      "image": "italy-27.jpg"
+    },
+    {
+      "image": "italy-28.jpg"
+    }
+  ],
+  "layout": {
+    "seed": 29,
+    "title_from": 9,
+    "title_to": 12,
+    "title_rows": 1,
+    "shapes": [
+      16,
+      21,
+      15,
+      9,
+      13
+    ],
+    "spacing": 14,
+    "jitter": 8
+  }
+}

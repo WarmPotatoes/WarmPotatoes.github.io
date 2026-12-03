@@ -1,0 +1,71 @@
+{
+  "title": "Thailand",
+  "year": "2023",
+  "order": 6,
+  "hidden": false,
+  "cover": "cover.jpg",
+  "photos": [
+    {
+      "image": "thailand-01.jpg"
+    },
+    {
+      "image": "thailand-02.jpg"
+    },
+    {
+      "image": "thailand-03.jpg"
+    },
+    {
+      "image": "thailand-04.jpg"
+    },
+    {
+      "image": "thailand-05.jpg"
+    },
+    {
+      "image": "thailand-06.jpg"
+    },
+    {
+      "image": "thailand-07.jpg"
+    },
+    {
+      "image": "thailand-08.jpg"
+    },
+    {
+      "image": "thailand-09.jpg"
+    },
+    {
+      "image": "thailand-10.jpg"
+    },
+    {
+      "image": "thailand-11.jpg"
+    },
+    {
+      "image": "thailand-12.jpg"
+    },
+    {
+      "image": "thailand-13.jpg"
+    },
+    {
+      "image": "thailand-14.jpg"
+    },
+    {
+      "image": "thailand-15.jpg"
+    },
+    {
+      "image": "thailand-16.jpg"
+    }
+  ],
+  "layout": {
+    "seed": 17,
+    "title_from": 1,
+    "title_to": 5,
+    "title_rows": 1,
+    "shapes": [
+      20,
+      19,
+      16,
+      14
+    ],
+    "spacing": 16,
+    "jitter": 16
+  }
+}

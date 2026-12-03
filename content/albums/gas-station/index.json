@@ -1,0 +1,56 @@
+{
+  "title": "Issaquah",
+  "year": "2024",
+  "order": 8,
+  "hidden": false,
+  "cover": "cover.jpg",
+  "photos": [
+    {
+      "image": "gas-station-01.jpg"
+    },
+    {
+      "image": "gas-station-02.jpg"
+    },
+    {
+      "image": "gas-station-03.jpg"
+    },
+    {
+      "image": "gas-station-04.jpg"
+    },
+    {
+      "image": "gas-station-05.jpg"
+    },
+    {
+      "image": "gas-station-06.jpg"
+    },
+    {
+      "image": "gas-station-07.jpg"
+    },
+    {
+      "image": "gas-station-08.jpg"
+    },
+    {
+      "image": "gas-station-09.jpg"
+    },
+    {
+      "image": "gas-station-10.jpg"
+    },
+    {
+      "image": "gas-station-11.jpg"
+    }
+  ],
+  "layout": {
+    "seed": 11,
+    "title_from": 1,
+    "title_to": 7,
+    "title_rows": 1,
+    "shapes": [
+      17,
+      15,
+      18,
+      7
+    ],
+    "spacing": 22,
+    "jitter": 12
+  }
+}

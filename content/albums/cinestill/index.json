@@ -1,0 +1,59 @@
+{
+  "title": "Bellingham Snow",
+  "year": "2024",
+  "order": 4,
+  "hidden": false,
+  "cover": "cover.jpg",
+  "photos": [
+    {
+      "image": "cinestill-01.jpg"
+    },
+    {
+      "image": "cinestill-02.jpg"
+    },
+    {
+      "image": "cinestill-03.jpg"
+    },
+    {
+      "image": "cinestill-04.jpg"
+    },
+    {
+      "image": "cinestill-05.jpg"
+    },
+    {
+      "image": "cinestill-06.jpg"
+    },
+    {
+      "image": "cinestill-07.jpg"
+    },
+    {
+      "image": "cinestill-08.jpg"
+    },
+    {
+      "image": "cinestill-09.jpg"
+    },
+    {
+      "image": "cinestill-10.jpg"
+    },
+    {
+      "image": "cinestill-11.jpg"
+    },
+    {
+      "image": "cinestill-12.jpg"
+    }
+  ],
+  "layout": {
+    "seed": 13,
+    "title_from": 1,
+    "title_to": 6,
+    "title_rows": 1,
+    "shapes": [
+      18,
+      16,
+      3,
+      15
+    ],
+    "spacing": 28,
+    "jitter": 0
+  }
+}

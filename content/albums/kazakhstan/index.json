@@ -1,0 +1,177 @@
+{
+  "title": "Kazakhstan",
+  "year": "2023",
+  "order": 3,
+  "hidden": false,
+  "cover": "cover.jpg",
+  "photos": [
+    {
+      "image": "kazakhstan-01.jpg"
+    },
+    {
+      "image": "kazakhstan-02.jpg"
+    },
+    {
+      "image": "kazakhstan-03.jpg"
+    },
+    {
+      "image": "kazakhstan-04.jpg"
+    },
+    {
+      "image": "kazakhstan-05.jpg"
+    },
+    {
+      "image": "kazakhstan-06.jpg"
+    },
+    {
+      "image": "kazakhstan-07.jpg"
+    },
+    {
+      "image": "kazakhstan-08.jpg"
+    },
+    {
+      "image": "kazakhstan-09.jpg"
+    },
+    {
+      "image": "kazakhstan-10.jpg"
+    },
+    {
+      "image": "kazakhstan-11.jpg"
+    },
+    {
+      "image": "kazakhstan-12.jpg"
+    },
+    {
+      "image": "kazakhstan-13.jpg"
+    },
+    {
+      "image": "kazakhstan-14.jpg"
+    },
+    {
+      "image": "kazakhstan-15.jpg"
+    },
+    {
+      "image": "kazakhstan-16.jpg"
+    },
+    {
+      "image": "kazakhstan-17.jpg"
+    },
+    {
+      "image": "kazakhstan-18.jpg"
+    },
+    {
+      "image": "kazakhstan-19.jpg"
+    },
+    {
+      "image": "kazakhstan-20.jpg"
+    },
+    {
+      "image": "kazakhstan-21.jpg"
+    },
+    {
+      "image": "kazakhstan-22.jpg"
+    },
+    {
+      "image": "kazakhstan-23.jpg"
+    },
+    {
+      "image": "kazakhstan-24.jpg"
+    },
+    {
+      "image": "kazakhstan-25.jpg"
+    },
+    {
+      "image": "kazakhstan-26.jpg"
+    },
+    {
+      "image": "kazakhstan-27.jpg"
+    },
+    {
+      "image": "kazakhstan-28.jpg"
+    },
+    {
+      "image": "kazakhstan-29.jpg"
+    },
+    {
+      "image": "kazakhstan-30.jpg"
+    },
+    {
+      "image": "kazakhstan-31.jpg"
+    },
+    {
+      "image": "kazakhstan-32.jpg"
+    },
+    {
+      "image": "kazakhstan-33.jpg"
+    },
+    {
+      "image": "kazakhstan-34.jpg"
+    },
+    {
+      "image": "kazakhstan-35.jpg"
+    },
+    {
+      "image": "kazakhstan-36.jpg"
+    },
+    {
+      "image": "kazakhstan-37.jpg"
+    },
+    {
+      "image": "kazakhstan-38.jpg"
+    },
+    {
+      "image": "kazakhstan-39.jpg"
+    },
+    {
+      "image": "kazakhstan-40.jpg"
+    },
+    {
+      "image": "kazakhstan-41.jpg"
+    },
+    {
+      "image": "kazakhstan-42.jpg"
+    },
+    {
+      "image": "kazakhstan-43.jpg"
+    },
+    {
+      "image": "kazakhstan-44.jpg"
+    },
+    {
+      "image": "kazakhstan-45.jpg"
+    },
+    {
+      "image": "kazakhstan-46.jpg"
+    },
+    {
+      "image": "kazakhstan-47.jpg"
+    },
+    {
+      "image": "kazakhstan-48.jpg"
+    },
+    {
+      "image": "kazakhstan-49.jpg"
+    },
+    {
+      "image": "kazakhstan-50.jpg"
+    },
+    {
+      "image": "kazakhstan-51.jpg"
+    }
+  ],
+  "layout": {
+    "seed": 5,
+    "title_from": 1,
+    "title_to": 5,
+    "title_rows": 1,
+    "shapes": [
+      17,
+      20,
+      15,
+      14,
+      4
+    ],
+    "spacing": 14,
+    "jitter": 12
+  }
+}

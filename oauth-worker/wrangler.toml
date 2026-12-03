@@ -1,0 +1,10 @@
+# Only needed if you deploy with the Wrangler command line instead of the Cloudflare dashboard:
+#   npx wrangler deploy
+#   npx wrangler secret put GITHUB_CLIENT_SECRET
+name = "portfolio-cms-auth"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+GITHUB_CLIENT_ID = "paste-the-client-id-here"
+ALLOWED_ORIGINS = "https://YOUR-GITHUB-USERNAME.github.io,http://localhost:8080"

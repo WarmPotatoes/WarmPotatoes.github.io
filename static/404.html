@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Not found</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#16130f);--ink:light-dark(#2a221b,#efe6d8);--mute:light-dark(#7a6c5d,#a8998a)}
+body{margin:0;min-height:100vh;display:grid;place-content:center;gap:8px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;text-align:center}
+h1{margin:0;font-size:40px;letter-spacing:-.03em}p{margin:0;color:var(--mute)}a{color:inherit}
+</style>
+</head>
+<body>
+<h1>Not here</h1>
+<p>That page has moved or never existed. <a href="/" id="home">See every series</a></p>
+<script>
+// on a project site (name.github.io/repo/) the home page is under the first path segment
+const seg=location.pathname.split('/').filter(Boolean)[0];
+if(location.hostname.endsWith('.github.io')&&seg&&!['albums','photos','admin'].includes(seg))document.getElementById('home').href='/'+seg+'/';
+</script>
+</body>
+</html>

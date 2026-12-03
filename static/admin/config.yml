@@ -1,0 +1,143 @@
+# Decap CMS settings. {{REPO}}, {{BRANCH}}, {{OAUTH_URL}} and {{SITE_URL}} are filled in by build.mjs
+# from the GitHub Actions run (see SETUP.md); everything else is plain Decap config.
+backend:
+  name: github
+  repo: {{REPO}}
+  branch: {{BRANCH}}
+  base_url: {{OAUTH_URL}}   # the Cloudflare Worker that handles the GitHub sign-in
+  auth_scope: public_repo   # enough for a public repository; use "repo" if it is ever made private
+  commit_messages:
+    create: 'Add album "{{slug}}"'
+    update: 'Update album "{{slug}}"'
+    delete: 'Delete album "{{slug}}"'
+    uploadMedia: 'Upload "{{path}}"'
+    deleteMedia: 'Delete "{{path}}"'
+
+# `npx decap-server` + opening http://localhost:8080/admin/ edits the files on your own computer instead
+local_backend: true
+
+site_url: {{SITE_URL}}
+display_url: {{SITE_URL}}
+logo_url: ../favicon.svg
+
+# Photos are stored inside each album's own folder (see the albums collection); this is only the fallback.
+media_folder: content/uploads
+public_folder: /uploads
+
+collections:
+  - name: albums
+    label: Albums
+    label_singular: Album
+    description: >
+      Each album is one page on the site, and its cover plus a few of its photos join the sphere on the
+      home page. Upload photos as JPEGs (about 2500 px on the long side is plenty); the site makes web-sized copies.
+    folder: content/albums
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    format: json
+    extension: json
+    create: true
+    delete: true
+    slug: '{{title}}'
+    identifier_field: title
+    summary: '{{order}} · {{title}} · {{year}}'
+    sortable_fields: ['order', 'title', 'year']
+    editor:
+      preview: false
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Year, name: year, widget: string, hint: 'For example 2024, or 2023–2024' }
+      - label: Position
+        name: order
+        widget: number
+        value_type: int
+        default: 0
+        hint: 'Albums are shown from the lowest number up, on the sphere and in the previous / next links. New albums start at 0, so they come first.'
+      - label: Cover
+        name: cover
+        widget: image
+        required: false
+        hint: 'Shown on the sphere and when the site is shared. Leave empty to use the first photo.'
+      - label: Photos
+        name: photos
+        widget: list
+        required: false
+        collapsed: true
+        minimize_collapsed: false
+        summary: '{{fields.image}}'
+        label_singular: photo
+        hint: 'Drag to reorder. If you leave this list empty, every image in the album folder is shown in file-name order.'
+        fields:
+          - { label: Photo, name: image, widget: image }
+          - { label: Description (alt text), name: alt, widget: string, required: false, hint: 'What is in the photo, for screen readers. Optional.' }
+      - label: Notes heading
+        name: notes_heading
+        widget: string
+        required: false
+        default: Notes
+        hint: 'The label people click to open the notes, for example "Thanks".'
+      - label: Notes
+        name: notes
+        widget: text
+        required: false
+        hint: 'Optional. Leave a blank line between paragraphs.'
+      - label: Hide this album
+        name: hidden
+        widget: boolean
+        default: false
+        required: false
+      - label: Grid layout
+        name: layout
+        widget: object
+        collapsed: true
+        required: false
+        hint: 'Optional. Every album already gets its own arrangement; change these to tune it.'
+        fields:
+          - { label: Shuffle number, name: seed, widget: number, value_type: int, required: false, hint: 'Any whole number. Change it to rearrange the grid.' }
+          - { label: Space between rows (px), name: spacing, widget: number, value_type: int, required: false, min: 0, max: 80 }
+          - { label: Uneven edges (px), name: jitter, widget: number, value_type: int, required: false, min: 0, max: 40, hint: '0 lines the prints up neatly; higher numbers stagger them.' }
+          - { label: Title block starts at column, name: title_from, widget: number, value_type: int, required: false, min: 1, max: 12, hint: 'The grid has 12 columns. The title must touch the left (1) or right (12) edge.' }
+          - { label: Title block ends at column, name: title_to, widget: number, value_type: int, required: false, min: 1, max: 12 }
+          - { label: Title block height (rows), name: title_rows, widget: number, value_type: int, required: false, min: 1, max: 6 }
+          - label: Row shapes
+            name: shapes
+            widget: list
+            required: false
+            field: { label: Shape, name: shape, widget: number, value_type: int, min: 0, max: 21 }
+            hint: 'Advanced: which of the 22 row patterns (0–21) the grid draws from. See README.'
+
+  - name: settings
+    label: Site settings
+    editor:
+      preview: false
+    files:
+      - name: site
+        label: Site settings
+        file: content/site.json
+        format: json
+        fields:
+          - { label: Photographer name, name: name, widget: string }
+          - { label: Description, name: description, widget: string, hint: 'Shown by search engines and link previews.' }
+          - { label: Site address, name: site_url, widget: string, required: false, hint: 'For example https://alexei.github.io/portfolio. Used for link-preview images.' }
+          - { label: Contact page bio, name: bio, widget: text, required: false }
+          - { label: Email, name: email, widget: string, required: false, hint: 'Shown first on the contact page with a Copy button. Leave empty to hide it.' }
+          - label: Links
+            name: links
+            label_singular: link
+            widget: list
+            required: false
+            summary: '{{fields.label}}'
+            fields: &linkfields
+              - { label: Label, name: label, widget: string, hint: 'For example Instagram' }
+              - { label: Handle, name: handle, widget: string, required: false, hint: 'The small text on the right, for example @alexeisee_' }
+              - { label: Address, name: url, widget: string, hint: 'The full link, starting with https://' }
+          - { label: Support heading, name: support_heading, widget: string, required: false, default: Support the work }
+          - label: Support links
+            name: support_links
+            label_singular: link
+            widget: list
+            required: false
+            summary: '{{fields.label}}'
+            fields: *linkfields
+          - { label: Contact page footer, name: contact_footer, widget: string, required: false }

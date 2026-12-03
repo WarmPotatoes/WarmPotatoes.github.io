@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{{HEAD}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a photographer's work, the photos do the talking
+   IDEA a swarm of small prints on an invisible globe, like the reference reel: one pulled close, the rest drifting behind
+   PICTURE the sphere of series covers; strong perspective so back prints are tiny and the focused one is large
+   COLOUR warm paper ground, dark umber ink, one muted clay accent for the index
+   TYPE Archivo 800 display + Archivo 400 text
+   LAYOUT full-screen stage; name top-left, series title + year bottom-left, counter and arrows bottom-right */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#16130f);--ink:light-dark(#2a221b,#efe6d8);--mute:light-dark(#7a6c5d,#a8998a);--acc:light-dark(#a4572f,#d68a5f);--tile:light-dark(#e4e2dd,#2f2924)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+/* film grain: a static fractal-noise tile laid over the ground, under the photos */
+body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.09;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{opacity:.055;mix-blend-mode:screen}}
+:root[data-theme=dark] body::before{opacity:.055;mix-blend-mode:screen}
+#stage{position:fixed;inset:0;z-index:2;touch-action:none;cursor:grab;outline:none;overflow:hidden}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;left:50%;top:50%;width:0;height:0}
+.card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);margin:calc(var(--ch)/-2) 0 0 calc(var(--cw)/-2);border-radius:calc(var(--cw)*.03);background:var(--tile);overflow:hidden;will-change:transform;transform-origin:50% 50%}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.card::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--veil,0);pointer-events:none}
+.card.front{box-shadow:0 30px 60px -30px rgba(40,25,10,.45)}
+header,footer{position:fixed;left:0;right:0;z-index:5;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+header{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 18px);align-items:flex-start}
+footer{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
+.name{white-space:nowrap;font-weight:800;font-size:18px;letter-spacing:-.01em;text-decoration:none;color:inherit;pointer-events:auto}
+.lt{pointer-events:auto;display:grid;place-items:center;width:40px;height:40px;margin:-8px -8px 0 0;border-radius:50%;color:var(--ink,currentColor);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .2s ease,opacity .2s}
+.lt:hover{transform:scale(1.08)}.lt:focus-visible{outline:2px solid currentColor;outline-offset:2px}.lt svg{width:20px;height:20px;fill:currentColor}
+.name,#meta{text-shadow:0 0 10px var(--bg),0 0 3px var(--bg),0 0 2px var(--bg)}
+#cap{pointer-events:auto}
+#title{margin:0;font-weight:800;font-size:clamp(34px,6.2vw,84px);line-height:1;letter-spacing:-.03em;text-shadow:0 0 18px var(--bg),0 0 4px var(--bg)}
+#title a{color:inherit;text-decoration:none}
+#title a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+#meta{margin-top:8px;font-size:15px;color:var(--mute)}
+.nav{display:flex;align-items:center;gap:10px;pointer-events:auto}
+#count{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute);margin-right:6px;white-space:nowrap}
+#count b{color:var(--acc);font-weight:500}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);background:color-mix(in srgb,var(--bg) 75%,transparent);color:var(--ink);font:500 18px/1 Archivo,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nav button:hover{border-color:var(--ink)}
+.nav button:focus-visible,#stage:focus-visible{outline:2px solid var(--acc);outline-offset:-4px}
+.nav button:active{transform:scale(.94)}
+@media(max-width:600px){#meta{font-size:14px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div id="stage" tabindex="0" aria-label="Photo series sphere. Drag or use arrow keys to rotate.">
+  <div id="world"></div>
+</div>
+<nav class="sr" aria-label="Series"><ul>{{INDEX}}</ul></nav>
+<header>
+  <a class="name" href="./">{{NAME}}</a>
+  <a class="lt" href="contact/" aria-label="Contact {{NAME}}" title="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 4h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 1.6v1.5h2V5.6zm4 0v1.5h2V5.6zm4 0v1.5h2V5.6zm4 0v1.5h2V5.6zm4 0v1.5h2V5.6zM3 8.6v6.8h8V8.6zm10 0v6.8h8V8.6zM3 16.9v1.5h2v-1.5zm4 0v1.5h2v-1.5zm4 0v1.5h2v-1.5zm4 0v1.5h2v-1.5zm4 0v1.5h2v-1.5z"/></svg></a>
+</header>
+<footer>
+  <div id="cap" aria-live="polite">
+    <h1 id="title"><a href="#" id="titleLink">{{FIRST_TITLE}}</a></h1>
+    <div id="meta">{{FIRST_YEAR}}</div>
+  </div>
+</footer>
+
+<script>
+{
+const {ALBUM,S,PH}={{DATA}};
+const ORDER=Object.keys(S);
+const D=Math.PI/180,C=1.7;
+const stage=document.getElementById('stage'),world=document.getElementById('world');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+
+// base directions spread evenly over the whole sphere (golden-angle spiral)
+const N=PH.length;
+const BASE=[...Array(N)].map((_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return[r*Math.cos(a),y,r*Math.sin(a)]});
+// shuffle photos onto them, then put the first album's cover on the point facing the viewer
+const order=[...PH.keys()];for(let i=N-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+const front=BASE.reduce((b,v,i)=>v[2]>BASE[b][2]?i:b,0),cov=order.indexOf(0);[order[front],order[cov]]=[order[cov],order[front]];
+// each photo wanders on its own path: its own distance from the centre and its own slow drift
+const T=BASE.map((v,i)=>{const p=PH[order[i]];return{v,s:p[0],src:p[1],ar:p[2]/p[3],
+  r:.8+rnd()*.32,a1:(5+rnd()*9)*D,a2:(5+rnd()*9)*D,w1:.25+rnd()*.35,w2:.2+rnd()*.35,w3:.3+rnd()*.4,p1:rnd()*6.3,p2:rnd()*6.3,p3:rnd()*6.3,calm:0}});
+
+world.innerHTML=T.map((t,i)=>`<div class="card" data-i="${i}"><img alt="" decoding="async" src="${t.src}"></div>`).join('');
+const cards=[...world.children];
+cards.forEach((c,i)=>c.querySelector('img').alt=S[T[i].s][0]+' photograph');
+
+// rotation of the whole swarm as a 3x3 matrix: turns freely in every direction, over the top and under the bottom
+let M=[1,0,0,0,1,0,0,0,1];
+const mul=(A,B)=>{const o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[r*3+c]=A[r*3]*B[c]+A[r*3+1]*B[3+c]+A[r*3+2]*B[6+c];return o};
+const app=(A,v)=>[A[0]*v[0]+A[1]*v[1]+A[2]*v[2],A[3]*v[0]+A[4]*v[1]+A[5]*v[2],A[6]*v[0]+A[7]*v[1]+A[8]*v[2]];
+function rod(u,th){const[x,y,z]=u,co=Math.cos(th),si=Math.sin(th),k=1-co;
+  return[co+x*x*k,x*y*k-z*si,x*z*k+y*si, y*x*k+z*si,co+y*y*k,y*z*k-x*si, z*x*k-y*si,z*y*k+x*si,co+z*z*k]}
+const turn=(a,b)=>mul(rod([1,0,0],-b),mul(rod([0,1,0],a),M));   // a: drag right, b: drag down
+
+let heroAmt=1,R=400,RX=400,RY=400,FW=100,HERO=500,HMAX=600,focus=0,dragging=false,snap=null,t0=performance.now();
+function layout(){
+  const w=innerWidth,h=innerHeight,ph=w<600;
+  HERO=ph?w*.78:Math.min(w*.36,h*.5*1.28);     // focused photo, landscape width
+  HMAX=ph?h*.42:h*.62;                        // tallest a focused portrait may be
+  FW=HERO*(ph?.3:.27);                        // a photo at the front of the swarm before it is focused
+  // read the window size: the swarm's outline (about half the radius after perspective) reaches the screen edges in both directions
+  RX=w/2/.51*.96;RY=h/2/.51*.96;R=Math.min(RX,RY);
+  T.forEach((t,i)=>{let cw=Math.sqrt(HERO*HERO/1.28*t.ar),ch=cw/t.ar;if(ch>HMAX){ch=HMAX;cw=ch*t.ar}
+    t.cw=cw;t.rad=(cw/RX+ch/RY)/4*FW/HERO;   // the photo's half-size measured on the sphere
+    cards[i].style.cssText=`width:${cw}px;height:${ch}px;margin:${-ch/2}px 0 0 ${-cw/2}px;border-radius:${Math.min(cw,ch)*.035}px`;});
+}
+// each photo moves on its own across the sphere; when two get too close they bounce off each other
+const SPEED=.035,dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function tangent(p){let v=[rnd()-.5,rnd()-.5,rnd()-.5];const k=dot3(v,p);v=v.map((x,j)=>x-k*p[j]);const l=Math.hypot(...v)||1;return v.map(x=>x/l)}
+T.forEach(t=>{t.p=t.v.slice();t.vel=tangent(t.p).map(x=>x*SPEED)});
+function physics(dt){
+  T.forEach((t,i)=>{t.pin=i===focus&&!dragging;if(t.pin)t.vel=[0,0,0];
+    else{const w=tangent(t.p);t.vel=t.vel.map((x,j)=>x+w[j]*SPEED*.2*dt)}});   // a gentle wander keeps every path its own
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+    const a=T[i],b=T[j],d=[a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2]],dist=Math.hypot(...d);
+    const D0=a.rad+b.rad;   // they touch when their real edges meet
+    if(dist>=D0||dist<1e-6)continue;
+    const n=d.map(x=>x/dist),rel=dot3(a.vel,n)-dot3(b.vel,n);
+    if(rel<0){ // approaching: bounce, swapping the speed along the line between them
+      if(a.pin)b.vel=b.vel.map((x,k)=>x+2*rel*n[k]);
+      else if(b.pin)a.vel=a.vel.map((x,k)=>x-2*rel*n[k]);
+      else{a.vel=a.vel.map((x,k)=>x-rel*n[k]);b.vel=b.vel.map((x,k)=>x+rel*n[k])}
+    }
+    const push=(D0-dist)*.5;   // and ease them apart so they never sit on top of each other
+    if(!a.pin)a.p=a.p.map((x,k)=>x+n[k]*push*(b.pin?2:1)*dt*4);
+    if(!b.pin)b.p=b.p.map((x,k)=>x-n[k]*push*(a.pin?2:1)*dt*4);
+  }
+  T.forEach(t=>{if(t.pin)return;
+    t.p=t.p.map((x,k)=>x+t.vel[k]*dt);const l=Math.hypot(...t.p);t.p=t.p.map(x=>x/l);
+    const k=dot3(t.vel,t.p);t.vel=t.vel.map((x,j)=>x-k*t.p[j]);
+    const sp=Math.hypot(...t.vel)||1e-6,f=1+(SPEED-sp)/sp*Math.min(1,dt*.8);t.vel=t.vel.map(x=>x*f);   // drift back to cruising speed
+  });
+}
+function dirOf(t,time){
+  const q=reduce?0:1-t.calm,r=t.r+(1-t.r)*t.calm+(reduce?0:.05*Math.sin(t.w3*time+t.p3)*q);
+  return app(M,t.p.map(x=>x*r));
+}
+// hover tilt: the photo under a mouse pointer leans so the spot under the pointer comes toward the viewer
+let hx=null,hy=null,hovI=-1;const TILT=14;   // max degrees
+T.forEach(t=>{t.rx=0;t.ry=0});
+stage.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){hx=null;return}hx=e.clientX;hy=e.clientY});
+stage.addEventListener('pointerleave',()=>{hx=null});
+function frame(now){
+  const time=(now-t0)/1000*.33,dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;
+  if(!reduce)physics(dt);
+  heroAmt+=((dragging?0:1)-heroAmt)*.12;   // the focused photo eases back into the swarm while you drag
+  if(snap){const k=snap.dur?Math.min(1,(now-snap.t)/snap.dur):1,e=1-Math.pow(1-k,4);M=mul(rod(snap.u,snap.th*e),snap.M0);if(k>=1)snap=null}
+  hovI=-1;
+  if(hx!==null&&!dragging&&!reduce){const el=document.elementsFromPoint(hx,hy).find(x=>x.classList&&x.classList.contains('card'));if(el)hovI=+el.dataset.i}
+  const ox=innerWidth/2,oy=innerHeight/2,cw=cards[0].offsetWidth,ch=cards[0].offsetHeight;
+  T.forEach((t,i)=>{
+    t.calm+=((i===focus&&!dragging?1:0)-t.calm)*.08;
+    const[x,y,z]=dirOf(t,time),len=Math.hypot(x,y,z),k=(C-1)/(C-z);
+    const al=z/len,n0=Math.max(0,(al-.985)/.015),near=n0*n0*(3-2*n0)*(i===focus?heroAmt:0);
+    // at rest the whole swarm comes closer (about 1.35x); while dragging it returns to its normal size. The focused photo is unaffected.
+    const zm=1+.35*heroAmt,sc=k*FW/HERO*zm*(1-near)+near;
+    const px=x*RX*k*zm*(1-near),py=y*RY*k*zm*(1-near);
+    let tx=0,ty=0;
+    if(i===hovI){const nx=Math.max(-1,Math.min(1,(hx-ox-px)/(cw*sc/2))),ny=Math.max(-1,Math.min(1,(hy-oy-py)/(ch*sc/2)));tx=ny*TILT;ty=-nx*TILT}
+    t.rx+=(tx-t.rx)*.15;t.ry+=(ty-t.ry)*.15;
+    const tilt=Math.abs(t.rx)+Math.abs(t.ry)>.05?` perspective(${(cw*2.5).toFixed(0)}px) rotateX(${t.rx.toFixed(2)}deg) rotateY(${t.ry.toFixed(2)}deg)`:'';
+    cards[i].style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) scale(${sc.toFixed(4)})${tilt}`;
+    cards[i].style.zIndex=Math.round(z*1000)+1500+(near>0?2000:0);
+    cards[i].style.setProperty('--veil',Math.max(0,(1-z)*.14).toFixed(3));
+    cards[i].classList.toggle('front',near>.5);
+  });
+  requestAnimationFrame(frame);
+}
+function nearestWith(A){let best=0,bz=-2;T.forEach((t,i)=>{const z=app(A,t.p)[2];if(z>bz){bz=z;best=i}});return best}
+function setCaption(i){
+  focus=i;const s=T[i].s,n=ORDER.indexOf(s);
+  const a=document.getElementById('titleLink');a.textContent=S[s][0];a.href=ALBUM[s];
+  document.getElementById('meta').textContent=String(S[s][1]);
+}
+function goTo(i){
+  const v=app(M,T[i].p),l=Math.hypot(...v),ax=[v[1],-v[0],0],al=Math.hypot(ax[0],ax[1]);
+  const th=Math.acos(Math.max(-1,Math.min(1,v[2]/l)));
+  setCaption(i);
+  snap=al<1e-6?null:{u:[ax[0]/al,ax[1]/al,0],th,M0:M,t:performance.now(),dur:reduce?0:Math.min(1100,450+th/D*6)};
+}
+
+// drag to turn; release snaps to the nearest photo, carried a little by the flick
+let down=null,vx=0,vy=0,lt=0,hit=null;
+const K=()=>Math.PI/Math.max(500,Math.min(innerWidth,1100))*.9;   // radians per pixel
+// a press only becomes a drag once the pointer has moved 8px; until then nothing moves,
+// so the photo under the pointer stays put and a click lands on it
+stage.addEventListener('pointerdown',e=>{
+  const el=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('card'));
+  hit=el?+el.dataset.i:null;
+  down={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};lt=performance.now();vx=vy=0;
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove',e=>{
+  if(!down)return;
+  if(!dragging){
+    if(Math.hypot(e.clientX-down.x0,e.clientY-down.y0)<8)return;
+    dragging=true;snap=null;stage.classList.add('drag');
+  }
+  const dx=e.clientX-down.x,dy=e.clientY-down.y,now=performance.now(),dt=Math.max(1,now-lt);
+  down.x=e.clientX;down.y=e.clientY;lt=now;
+  M=turn(dx*K(),dy*K());
+  vx=.8*vx+.2*(dx*K()/dt);vy=.8*vy+.2*(dy*K()/dt);
+  const n=nearestWith(M);if(n!==focus)setCaption(n);
+});
+function release(e){
+  if(!down)return;down=null;
+  if(!dragging){   // a click
+    if(hit!==null){if(hit!==focus)goTo(hit);else document.getElementById('titleLink').click()}
+    return;
+  }
+  dragging=false;stage.classList.remove('drag');
+  if(performance.now()-lt>120)vx=vy=0;
+  goTo(nearestWith(turn(vx*220,vy*220)));
+}
+stage.addEventListener('pointerup',release);
+stage.addEventListener('pointercancel',release);
+
+// scrolling and the arrow keys deal every photo in a shuffled order; none repeats until all have been shown.
+// Going back retraces the photos already shown.
+let deck=[],hist=null,hp=0;
+function deal(){
+  if(!deck.length){deck=[...T.keys()].filter(i=>i!==focus);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
+  return deck.pop();
+}
+function stepSeries(d){
+  if(!hist){hist=[focus];hp=0}
+  if(hist[hp]!==focus){hist.splice(hp+1);hist.push(focus);hp=hist.length-1}   // a click or drag moved the focus: carry on from there
+  if(d>0){if(hp<hist.length-1)hp++;else{hist.push(deal());hp=hist.length-1}}
+  else if(hp>0)hp--;
+  else return;
+  goTo(hist[hp]);
+}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')stepSeries(1);else if(e.key==='ArrowLeft')stepSeries(-1);else if(e.key==='Enter'&&document.activeElement===stage)document.getElementById('titleLink').click()});
+let wheelT=0;
+stage.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-wheelT<450)return;wheelT=now;stepSeries((Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)>0?1:-1)},{passive:false});
+
+const ro=new ResizeObserver(layout);ro.observe(document.body);
+layout();T[front].calm=1;goTo(front);if(snap)snap.dur=0;requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

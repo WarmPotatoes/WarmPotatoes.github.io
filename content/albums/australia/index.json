@@ -1,0 +1,96 @@
+{
+  "title": "Australia",
+  "year": "2025",
+  "order": 1,
+  "hidden": false,
+  "cover": "cover.jpg",
+  "photos": [
+    {
+      "image": "australia-01.jpg"
+    },
+    {
+      "image": "australia-02.jpg"
+    },
+    {
+      "image": "australia-03.jpg"
+    },
+    {
+      "image": "australia-04.jpg"
+    },
+    {
+      "image": "australia-05.jpg"
+    },
+    {
+      "image": "australia-06.jpg"
+    },
+    {
+      "image": "australia-07.jpg"
+    },
+    {
+      "image": "australia-08.jpg"
+    },
+    {
+      "image": "australia-09.jpg"
+    },
+    {
+      "image": "australia-10.jpg"
+    },
+    {
+      "image": "australia-11.jpg"
+    },
+    {
+      "image": "australia-12.jpg"
+    },
+    {
+      "image": "australia-13.jpg"
+    },
+    {
+      "image": "australia-14.jpg"
+    },
+    {
+      "image": "australia-15.jpg"
+    },
+    {
+      "image": "australia-16.jpg"
+    },
+    {
+      "image": "australia-17.jpg"
+    },
+    {
+      "image": "australia-18.jpg"
+    },
+    {
+      "image": "australia-19.jpg"
+    },
+    {
+      "image": "australia-20.jpg"
+    },
+    {
+      "image": "australia-21.jpg"
+    },
+    {
+      "image": "australia-22.jpg"
+    },
+    {
+      "image": "australia-23.jpg"
+    },
+    {
+      "image": "australia-24.jpg"
+    }
+  ],
+  "layout": {
+    "seed": 7,
+    "title_from": 1,
+    "title_to": 5,
+    "title_rows": 1,
+    "shapes": [
+      15,
+      18,
+      14,
+      16,
+      9
+    ],
+    "spacing": 18,
+    "jitter": 10
+  }
+}

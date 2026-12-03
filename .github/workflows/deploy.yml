@@ -1,0 +1,52 @@
+# Builds the site and publishes it to GitHub Pages on every change to main,
+# including every save in Decap CMS (each save is a commit).
+name: Build and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true   # a newer save replaces a build that is still running
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # resized photos are kept between runs, so only new or changed photos are processed
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: photos-${{ hashFiles('content/albums/**') }}
+          restore-keys: photos-
+      - run: npm run build
+        env:
+          SITE_REPO: ${{ github.repository }}
+          SITE_BRANCH: ${{ github.ref_name }}
+          DECAP_OAUTH_URL: ${{ vars.DECAP_OAUTH_URL }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

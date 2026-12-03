@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{{HEAD}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: one series by a photographer, the photos do the talking
+   IDEA a contact sheet of small prints laid flat on a table, nothing moving
+   PICTURE the album as an abstract grid: prints of different widths placed on a 12-column grid with open space, a different arrangement for every series; click one to see it large
+   COLOUR soft off-white ground (near-black at night), dark umber ink, one muted clay accent
+   TYPE Archivo 800 display + Archivo 400 text, same as the sphere
+   LAYOUT the series title is one block inside the 12-column grid near the top, photos wrap around it and it scrolls away with them; phone: title above the prints */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#16130f);--ink:light-dark(#2a221b,#efe6d8);--mute:light-dark(#7a6c5d,#a8998a);--acc:light-dark(#a4572f,#d68a5f);--tile:light-dark(#e4e2dd,#2f2924);--cols:12;--gap:48px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.09;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{opacity:.055;mix-blend-mode:screen}}
+:root[data-theme=dark] body::before{opacity:.055;mix-blend-mode:screen}
+.page{position:relative;z-index:1;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 48px)}
+.top{display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-bottom:40px;padding-right:56px}
+.tcell{align-self:end;padding-bottom:4px}
+.name{white-space:nowrap;font-weight:800;font-size:18px;letter-spacing:-.01em;text-decoration:none;color:inherit}
+.name:hover{text-decoration:underline;text-underline-offset:4px}
+.thanks{font-size:14px;color:var(--mute);max-width:36ch}
+.thanks summary{cursor:pointer;width:max-content}
+.thanks p{margin:8px 0 0;color:var(--ink)}
+h1{margin:0;font-weight:800;font-size:clamp(40px,4.4vw,84px);line-height:1;letter-spacing:-.03em;overflow-wrap:normal}
+.meta{margin-top:10px;font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 18px}
+.meta a{color:inherit;text-decoration:none;white-space:nowrap}
+.meta a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.meta b{color:var(--acc);font-weight:500}
+.lt{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(calc(4vw - 8px),8px,env(safe-area-inset-right,0px));display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .2s ease}
+.lt:hover{transform:scale(1.08)}.lt:focus-visible{outline:2px solid currentColor;outline-offset:2px}.lt svg{width:20px;height:20px;fill:currentColor}
+.sheet{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:clamp(6px,.9vw,14px);row-gap:var(--gap);align-items:start}
+.sheet button{display:block;width:100%;padding:0;border:0;border-radius:6px;overflow:hidden;background:var(--tile);cursor:zoom-in}
+.sheet img{width:100%;height:auto;display:block}
+.sheet button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.end{margin-top:40px;font-size:15px;color:var(--mute)}
+.end a{color:var(--ink)}
+#view{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:minmax(0,1fr) auto;background:color-mix(in srgb,var(--bg) 96%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:calc(env(safe-area-inset-top,0px) + 56px) max(4vw,16px) calc(env(safe-area-inset-bottom,0px) + 16px)}
+#view[hidden]{display:none}
+#view img{place-self:center;min-height:0;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 30px 60px -30px rgba(40,25,10,.45);cursor:zoom-out}
+#vbar{display:flex;justify-content:space-between;align-items:center;padding-top:14px}
+#vcount{font-variant-numeric:tabular-nums;color:var(--mute)}#vcount b{color:var(--acc);font-weight:500}
+.nav{display:flex;gap:10px}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);background:var(--bg);color:var(--ink);font:500 18px/1 Archivo,sans-serif;cursor:pointer}
+.nav button:hover{border-color:var(--ink)}
+.nav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:760px){
+  :root{--cols:6}
+  .top{margin-bottom:28px}
+  .tcell{padding-bottom:12px}
+  .sheet button{border-radius:4px}
+}
+</style>
+</head>
+<body>
+
+<a class="lt" href="../../contact/" aria-label="Contact {{NAME}}" title="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 4h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 1.6v1.5h2V5.6zm4 0v1.5h2V5.6zm4 0v1.5h2V5.6zm4 0v1.5h2V5.6zm4 0v1.5h2V5.6zM3 8.6v6.8h8V8.6zm10 0v6.8h8V8.6zM3 16.9v1.5h2v-1.5zm4 0v1.5h2v-1.5zm4 0v1.5h2v-1.5zm4 0v1.5h2v-1.5zm4 0v1.5h2v-1.5z"/></svg></a>
+<div class="page">
+  <div class="top">
+    <a class="name" href="../../" title="Back to all series">{{NAME}}</a>
+    {{NOTE}}
+  </div>
+  <div class="sheet" id="sheet"><div class="tcell"><h1>{{TITLE}}</h1><div class="meta"><span>{{YEAR}}</span><span><b>{{COUNT}}</b> photographs</span>{{LINKS}}</div></div></div>
+  <p class="end">All photographs by {{NAME}}. <a href="../../">See every series</a></p>
+</div>
+<div id="view" hidden role="dialog" aria-modal="true" aria-label="Photograph">
+  <img id="vimg" alt="">
+  <div id="vbar">
+    <span id="vcount"></span>
+    <div class="nav">
+      <button id="vprev" aria-label="Previous photograph">&larr;</button>
+      <button id="vnext" aria-label="Next photograph">&rarr;</button>
+      <button id="vclose" aria-label="Close">&times;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const {TITLE,P,R}={{DATA}};
+const N=P.length,pad=n=>String(n).padStart(2,'0');
+const sheet=document.getElementById('sheet'),view=document.getElementById('view'),vimg=document.getElementById('vimg');
+// row shapes on a 12-column grid: each [from,to] is one print's columns
+const T=[[[1,8]],[[5,12]],[[3,10]],[[1,5],[7,11]],[[2,5],[6,9],[10,12]],[[1,6],[8,12]],[[4,7]],[[1,3],[9,12]],[[7,12]],[[1,4],[6,12]],[[2,7],[9,11]],[[1,12]],[[6,9]],[[1,7],[9,10]],[[1,3],[4,6],[7,9],[10,12]],[[1,4],[5,8],[9,12]],[[1,5],[6,9],[10,12]],[[1,2],[3,6],[7,8],[9,12]],[[1,6],[7,12]],[[2,4],[5,7],[8,10],[11,12]],[[1,3],[4,8],[9,10],[11,12]],[[1,4],[5,6],[7,9],[10,12]]];
+const att=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const altOf=i=>P[i][3]||`${TITLE}, photograph ${i+1} of ${N}`;
+sheet.insertAdjacentHTML('beforeend',P.map(([src,w,h],i)=>`<button data-i="${i}" aria-label="Open photograph ${i+1} of ${N}"><img src="${att(src)}" width="${w}" height="${h}" alt="${att(altOf(i))}" loading="${i<12?'eager':'lazy'}" decoding="async"></button>`).join(''));
+const tcell=sheet.firstElementChild,btns=[...sheet.querySelectorAll('button')];
+function place(){
+  const phone=matchMedia('(max-width:760px)').matches,C=phone?6:12;
+  sheet.style.setProperty('--gap',(phone?Math.round(R.gap*.55):R.gap)+'px');
+  let s=R.seed;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  // the title takes a block of cells near the top; photos fill the columns beside it
+  const [ta,tb,tr]=phone?[1,6,1]:R.t;
+  tcell.style.gridColumn=`${ta}/${tb+1}`;tcell.style.gridRow=`1/${tr+1}`;
+  tcell.style.alignSelf=tr>1?'start':'end';   // a title beside several rows sits at their top, so it is on the first screen
+  const [fa,fb]=phone?[0,-1]:(ta===1?[tb+1,12]:[1,ta-1]),FW=fb-fa+1;
+  let i=0,row=phone?2:1;
+  while(i<N){
+    const beside=row<=tr&&!phone;
+    let shape=T[R.pool[Math.floor(rnd()*R.pool.length)]];
+    if(N-i===1&&shape.length>1)shape=[shape[0]];
+    let used=0;
+    for(const [a0,b0] of shape){
+      if(i>=N)break;
+      const ar=P[i][1]/P[i][2];
+      let a=a0,b=b0;
+      if(beside){a=fa+Math.floor((a0-1)*FW/12);b=fa+Math.ceil(b0*FW/12)-1;if(a<=used)a=used+1;if(b-a<1)continue}
+      let span=b-a+1;
+      if(ar>=1&&ar<1.3&&span>8){if(rnd()<.5)b=a+7;else a=b-7}  // near-square prints never fill the whole width
+      if(ar<1){const ns=Math.max(2,Math.round(span*Math.min(1,ar*1.1)));if(rnd()<.5)b=a+ns-1;else a=b-ns+1}  // portraits take fewer columns, hugging one side of their slot
+      if(phone){a=Math.ceil(a/2);b=Math.ceil(b/2);   // phone: six columns, small prints pair up two to a row
+        if(b-a<3){if(used>=4){row++;used=0}a=used<1?1:4;b=a+2}
+        else{if(used>0){row++;used=0}}}
+      const el=btns[i];
+      el.style.gridColumn=`${a}/${b+1}`;el.style.gridRow=row;
+      el.style.alignSelf=['start','center','end'][Math.floor(rnd()*3)];
+      el.style.marginTop=(phone?0:Math.round(rnd()*R.jit))+'px';
+      used=b;i++;
+    }
+    row++;
+  }
+}
+// the series name stays whole: shrink it until its longest word fits the column
+const h1=document.querySelector('h1');
+function fitTitle(){h1.style.fontSize='';let f=parseFloat(getComputedStyle(h1).fontSize);while(h1.scrollWidth>h1.clientWidth+1&&f>24){f-=2;h1.style.fontSize=f+'px'}}
+const tro=new ResizeObserver(fitTitle);tro.observe(h1.parentElement);document.fonts&&document.fonts.ready.then(fitTitle);
+place();matchMedia('(max-width:760px)').addEventListener('change',place);
+let cur=0,last=null;
+function show(i){cur=(i+N)%N;vimg.src=P[cur][0];vimg.alt=altOf(cur);
+  document.getElementById('vcount').innerHTML=`<b>${pad(cur+1)}</b> / ${pad(N)}`;
+  const nx=new Image();nx.src=P[(cur+1)%N][0];}
+function open(i){last=document.activeElement;show(i);view.hidden=false;document.body.style.overflow='hidden';document.getElementById('vclose').focus()}
+function close(){view.hidden=true;document.body.style.overflow='';last&&last.focus&&last.focus()}
+sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(+b.dataset.i)});
+document.getElementById('vprev').onclick=()=>show(cur-1);
+document.getElementById('vnext').onclick=()=>show(cur+1);
+document.getElementById('vclose').onclick=close;
+vimg.onclick=close;
+view.addEventListener('click',e=>{if(e.target===view)close()});
+addEventListener('keydown',e=>{if(view.hidden)return;
+  if(e.key==='Escape')close();else if(e.key==='ArrowRight')show(cur+1);else if(e.key==='ArrowLeft')show(cur-1)});
+let sx=null;view.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+view.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1))});
+}
+</script>
+</body>
+</html>
