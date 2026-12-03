@@ -1,0 +1,17 @@
+{
+  "name": "alexei-chachkov-portfolio",
+  "private": true,
+  "type": "module",
+  "description": "Alexei Chachkov's photo portfolio: a static site built from content/ and edited with Decap CMS.",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "cms": "npx --yes decap-server@3.11.6"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "sharp": "0.35.6"
+  }
+}
