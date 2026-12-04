@@ -124,7 +124,7 @@ function layout(){
   const w=innerWidth,h=innerHeight,ph=w<600;
   HERO=ph?w*.78:Math.min(w*.36,h*.5*1.28);     // focused photo, landscape width
   HMAX=ph?h*.42:h*.62;                        // tallest a focused portrait may be
-  FW=HERO*(ph?.3:.27);                        // a photo at the front of the swarm before it is focused
+  FW=HERO*(ph?.3:.27)*Math.min(1,Math.sqrt(70/N)); // a photo at the front of the swarm before it is focused (smaller when the sphere holds more)
   // read the window size: the swarm's outline (about half the radius after perspective) reaches the screen edges in both directions
   RX=w/2/.51*.96;RY=h/2/.51*.96;R=Math.min(RX,RY);
   T.forEach((t,i)=>{let cw=Math.sqrt(HERO*HERO/1.28*t.ar),ch=cw/t.ar;if(ch>HMAX){ch=HMAX;cw=ch*t.ar}

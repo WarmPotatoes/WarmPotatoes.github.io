@@ -190,6 +190,24 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opac
 /* image and file thumbnails */
 [class*="-ImageWrapper"],[class*="-StyledImage"],[class*="-StyledThumbnailImage"]{background-color:var(--color-paper-3)!important;border-radius:var(--radius-frame)!important}
 
+/* ---------- the album editor ---------- */
+/* photos: one line per photo (open, file name, drag, remove) instead of a tall block each */
+[class*="-ListItem"]{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:var(--space-sm);padding:var(--space-xs) 0}
+[class*="-ListItem"]>[class*="-StyledListItemTopBar"]{display:contents!important}
+[class*="-StyledListItemTopBar"]>button:first-child{grid-column:1;grid-row:1}
+[class*="-StyledListItemTopBar"]>[role=button]{grid-column:3;grid-row:1;cursor:grab}
+[class*="-StyledListItemTopBar"]>button:last-child{grid-column:4;grid-row:1}
+[class*="-ListItem"]>[class*="-NestedObjectLabel"]{grid-column:2;grid-row:1;padding:0!important;color:var(--color-ink)!important;font-size:var(--text-sm)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[class*="-ListItem"]>div:last-child:not([class*="-NestedObjectLabel"]):not([class*="-StyledListItemTopBar"]){grid-column:1/-1;grid-row:2;min-width:0}
+[class*="-TopBarButton"]{width:32px!important;height:32px!important;display:grid!important;place-items:center;padding:0!important;margin:0!important}
+[class*="-DragIconContainer"]{border:0!important;background:transparent!important;color:var(--color-muted)!important}
+/* the cover and each photo: a 4:5 print beside its buttons, no checkerboard behind it */
+[class*="-ImageWrapper"]{background-image:none!important;border:1px solid var(--color-rule)!important;box-shadow:none!important;flex:none!important;width:120px!important;height:150px!important;margin:0!important}
+[class*="-ImageWrapper"] img{width:100%;height:100%;object-fit:cover}
+[class*="-ControlContainer"] span>div:has(>[class*="-ImageWrapper"]){display:flex;align-items:flex-end;gap:var(--space-md);padding:var(--space-sm)}
+[class*="-ControlContainer"] span>div:has(>[class*="-ImageWrapper"])>div:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-xs)}
+[class*="-FileWidgetButton"]{margin:0!important;padding:var(--space-xs) var(--space-md)!important;font-size:var(--text-sm)!important;line-height:1.2!important;height:auto!important}
+
 /* on / off switch */
 [class*="-ToggleBackground"]{background:var(--color-rule-2)!important}
 [class*="-ToggleContainer"][aria-checked="true"] [class*="-ToggleBackground"]{background:var(--color-accent)!important}
@@ -235,3 +253,21 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opac
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}
   [class*="-GridCardLink"]:hover [class*="-StyledImage"]{transform:none}
 }
+
+/* ---------- Site settings on the Contents page ---------- */
+/* the settings form sits under the albums, in a frame; Site settings leaves the collection list */
+[class*="-SidebarNavList"] a[href$="/collections/settings"]{display:none!important}
+.site-settings{max-width:1180px;margin-top:var(--space-xl);padding-top:var(--space-lg);border-top:1px solid var(--color-rule)}
+.site-settings h2{margin:0;font-weight:800;font-size:var(--text-2xl);line-height:1.1;letter-spacing:-.03em}
+.site-settings p{margin:var(--space-xs) 0 0;max-width:62ch;color:var(--color-muted);font-size:var(--text-md)}
+.site-settings iframe{display:block;width:100%;height:80vh;margin-top:var(--space-md);border:0;background:transparent;color-scheme:normal}
+/* inside the frame: no top bar, no back link, no account menu; the form grows to its full height */
+html.embed body::before{display:none}
+html.embed,html.embed body{background:transparent!important}
+html.embed [class*="-ToolbarSectionBackLink"],html.embed [class*="-ToolbarSectionMeta"]{display:none!important}
+html.embed [class*="-ToolbarContainer"]{position:static!important;background:transparent!important;border-bottom:1px solid var(--color-rule)!important;min-width:0!important}
+html.embed [class*="-ToolbarSectionMain"]{padding:0!important}
+html.embed [class*="-EditorContainer"]{position:static!important;height:auto!important;min-width:0!important;padding:0!important;margin:0!important}
+html.embed [class*="-Editor-"],html.embed [class*="-Editor "]{height:auto!important}
+html.embed [class*="-ControlPaneContainer"]{overflow:visible!important;height:auto!important;max-width:none!important;padding:0!important}
+

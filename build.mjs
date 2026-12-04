@@ -24,7 +24,8 @@ const CACHE = path.join(ROOT, '.cache', 'photos');
 const ALBUMS = path.join(ROOT, 'content', 'albums');
 const MAX_EDGE = 1600;          // longest side of the large web copies, in pixels
 const SMALL_EDGE = 800;         // longest side of the small copies used in the sphere and album grids
-const SPHERE_PER_ALBUM = 6;     // photos per album in the sphere, besides the cover
+const SPHERE_PER_ALBUM = 6;     // photos per album in the sphere, besides the cover, when none are chosen in the editor
+const SPHERE_MAX = 100;         // default for "Maximum photos in sphere" (site settings)
 const IMG_EXT = /\.(jpe?g|png|webp|avif|tiff?)$/i;
 
 let sharp = null;
@@ -151,7 +152,7 @@ for (const slug of fs.readdirSync(ALBUMS).sort()) {
     const f = path.join(dir, path.basename(p.image));
     if (!fs.existsSync(f)) { console.warn(`! ${slug}: missing photo ${p.image}`); continue; }
     // one unreadable photo (an iPhone HEIC, a half-finished upload) must not stop the whole site from updating
-    try { photos.push({ ...(await webPhoto(f, webPath(`photos/${slug}`, f))), alt: p.alt || '' }); }
+    try { photos.push({ ...(await webPhoto(f, webPath(`photos/${slug}`, f))), alt: p.alt || '', sphere: !!p.sphere, file: path.basename(p.image) }); }
     catch (e) { console.warn(`! ${slug}: could not read ${p.image}, left out (${e.message.split('\n')[0]}). Upload it as a JPEG or PNG.`); }
   }
   if (!photos.length) { console.warn(`! ${slug}: no photos yet, left out`); continue; }
@@ -162,7 +163,7 @@ for (const slug of fs.readdirSync(ALBUMS).sort()) {
     catch (e) { console.warn(`! ${slug}: could not read cover ${a.cover}, using the first photo instead`); }
   }
   albums.push({ slug, title: a.title || slug, year: String(a.year ?? ''), order: num(a.order, 0),
-    notes: (a.notes || '').trim(), notesHeading: a.notes_heading || 'Notes', photos, cover, recipe: recipe(slug, a.layout) });
+    coverName: path.basename(a.cover || ''), notes: (a.notes || '').trim(), notesHeading: a.notes_heading || 'Notes', photos, cover, recipe: recipe(slug, a.layout) });
 }
 albums.sort((x, y) => x.order - y.order || (+y.year || 0) - (+x.year || 0) || x.title.localeCompare(y.title));
 if (!albums.length) throw new Error('No albums with photos in content/albums');
@@ -179,13 +180,27 @@ const head = (title, desc, img, rel) => [
   `<link rel="icon" href="${rel}favicon.svg" type="image/svg+xml">`,
 ].filter(Boolean).join('\n');
 
-// sphere: each album's cover and a few photos spread evenly through it
-const PH = [];
-for (const a of albums) {
-  PH.push([a.slug, a.cover.sm, a.cover.w, a.cover.h, a.cover.src]);
-  const n = a.photos.length, k = Math.min(SPHERE_PER_ALBUM, n);
-  for (let j = 0; j < k; j++) { const p = a.photos[Math.floor((j + 0.5) * n / k)]; PH.push([a.slug, p.sm, p.w, p.h, p.src]); }
+// sphere: each album's cover plus its sphere photos. Those are the photos ticked "On the sphere" in the editor,
+// or, if none are ticked, a few spread evenly through the album. Over the maximum, every album keeps its cover
+// and the remaining places are dealt out one per album in turn, so no album crowds out the others.
+const spread = (list, k) => [...Array(Math.min(k, list.length))].map((_, j) => list[Math.floor((j + 0.5) * list.length / Math.min(k, list.length))]);
+const sphereMax = Math.max(1, Math.round(num(site.sphere_max, SPHERE_MAX)));
+const picks = albums.map(a => {
+  const rest = a.photos.filter(p => p !== a.cover && p.file !== a.coverName);   // the cover is already on
+  const chosen = rest.filter(p => p.sphere);
+  return chosen.length ? chosen : spread(rest, SPHERE_PER_ALBUM);
+});
+const covers = Math.min(albums.length, sphereMax), quota = albums.map(() => 0);
+for (let left = sphereMax - covers, more = true; left > 0 && more;) {
+  more = false;
+  for (let i = 0; i < covers && left > 0; i++) if (quota[i] < picks[i].length) { quota[i]++; left--; more = true; }
 }
+const PH = [];
+albums.slice(0, covers).forEach((a, i) => {
+  PH.push([a.slug, a.cover.sm, a.cover.w, a.cover.h, a.cover.src]);
+  for (const p of spread(picks[i], quota[i])) PH.push([a.slug, p.sm, p.w, p.h, p.src]);
+});
+console.log(`sphere: ${PH.length} photos (maximum ${sphereMax})`);
 const S = Object.fromEntries(albums.map(a => [a.slug, [a.title, a.year]]));
 const ALBUM = Object.fromEntries(albums.map(a => [a.slug, `albums/${a.slug}/`]));
 const LOADER = fill(read(path.join(ROOT, 'src', 'loader.html')), { NAME: esc(name) });

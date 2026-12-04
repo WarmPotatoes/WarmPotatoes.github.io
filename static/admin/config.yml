@@ -79,6 +79,7 @@ collections:
         fields:
           - { label: Photo, name: image, widget: image }
           - { label: Description (alt text), name: alt, widget: string, required: false, hint: 'What is in the photo, for screen readers. Optional.' }
+          - { label: On the sphere, name: sphere, widget: boolean, default: false, required: false, hint: 'Show this photo on the home page sphere. If no photo in the album is ticked, a few are picked for you.' }
       - label: Notes heading
         name: notes_heading
         widget: string
@@ -148,4 +149,5 @@ collections:
             required: false
             summary: '{{fields.label}}'
             fields: *linkfields
+          - { label: Maximum photos in sphere, name: sphere_max, widget: number, value_type: int, min: 1, default: 100, required: false, hint: 'Album covers come first. If the albums ask for more photos than this, each album gives some up in turn so they stay balanced.' }
           - { label: Contact page footer, name: contact_footer, widget: string, required: false }
