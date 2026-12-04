@@ -73,13 +73,13 @@ collections:
         required: false
         collapsed: true
         minimize_collapsed: false
-        summary: '{{fields.image}}'
+        summary: "{{fields.image}}{{fields.sphere | ternary(' (on the sphere)', '')}}"
         label_singular: photo
         hint: 'Drag to reorder. If you leave this list empty, every image in the album folder is shown in file-name order.'
         fields:
           - { label: Photo, name: image, widget: image }
           - { label: Description (alt text), name: alt, widget: string, required: false, hint: 'What is in the photo, for screen readers. Optional.' }
-          - { label: On the sphere, name: sphere, widget: boolean, default: false, required: false, hint: 'Show this photo on the home page sphere. If no photo in the album is ticked, a few are picked for you.' }
+          - { label: On the sphere, name: sphere, widget: boolean, default: false, required: false, hint: 'Show this photo on the home page sphere, next to the album cover. Photos marked "(on the sphere)" in the list are on it. Changes show on the site a minute or two after Publish.' }
       - label: Notes heading
         name: notes_heading
         widget: string
