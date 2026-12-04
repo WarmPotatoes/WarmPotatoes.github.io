@@ -1,0 +1,140 @@
+/* Decap CMS restyled to match the site: the same off-white ground (near-black at night), umber ink,
+   muted clay accent, film grain and Archivo type as the sphere and album pages.
+   Decap has no theming API for its own interface, so this targets the component names it puts in its
+   class names (for example css-1x2y3z-AppHeader). Checked against decap-cms 3.18.0; if Decap is
+   upgraded and something looks off, compare the class names again. */
+:root{
+  color-scheme:light;
+  --bg:#f6f5f2;--panel:#fbfaf8;--ink:#2a221b;--mute:#7a6c5d;--acc:#a4572f;--tile:#e4e2dd;
+  --rule:#2a221b1f;--rule2:#2a221b40;--field:#fffefc;--hover:#2a221b0d;--onink:#f6f5f2;
+  --grain-o:.09;--grain-b:multiply;
+}
+@media(prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#16130f;--panel:#1e1a16;--ink:#efe6d8;--mute:#a8998a;--acc:#d68a5f;--tile:#2f2924;
+  --rule:#efe6d81f;--rule2:#efe6d840;--field:#221d18;--hover:#efe6d80f;--onink:#16130f;
+  --grain-o:.055;--grain-b:screen;
+}}
+
+/* ---------- ground, type, grain ---------- */
+html{background:var(--bg)!important}
+body{background:transparent!important;color:var(--ink)!important}
+body,body *:not(svg):not(path):not(.CodeMirror *){font-family:Archivo,system-ui,sans-serif!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--grain-o);mix-blend-mode:var(--grain-b);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+a{color:inherit}
+h1,h2,h3,[class*="-CollectionTopHeading"],[class*="-SidebarHeading"],[class*="-ListCardTitle"],[class*="-WorkflowTopHeading"]{color:var(--ink)!important;letter-spacing:-.02em}
+[class*="-CollectionTopHeading"]{font-weight:800!important;font-size:34px!important;line-height:1!important;letter-spacing:-.03em!important}
+[class*="-SidebarHeading"]{font-weight:800!important;font-size:22px!important}
+p,[class*="-CollectionTopDescription"],[class*="-ControlHint"],[class*="-NoEntriesMessage"],[class*="-PaginationMessage"]{color:var(--mute)!important}
+
+/* ---------- surfaces: no gradients, no drop shadows, one thin rule ---------- */
+[class*="-card-card"],[class*="-StyledModal"],
+[class*="-DropdownList"],[class*="-NoPreviewContainer"],[class*="-WorkflowTop"]{
+  background:var(--panel)!important;color:var(--ink)!important;box-shadow:none!important;border:1px solid var(--rule)!important;border-radius:6px!important}
+[class*="-AppMainContainer"],[class*="-CollectionContainer"],[class*="-CollectionMain"],[class*="-EditorContainer"],[class*="-Editor"],
+[class*="-ControlPaneContainer"],[class*="-PreviewPaneContainer"],[class*="-NotFoundContainer"],[class*="-SettingsWrapper"]{background:transparent!important;color:var(--ink)}
+/* the top bar and the editor toolbar sit on the ground with a rule under them */
+[class*="-AppHeader"]:is(header),[class*="-ToolbarContainer"]{background:color-mix(in srgb,var(--bg) 88%,transparent)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:none!important;border-bottom:1px solid var(--rule)!important;color:var(--ink)!important}
+[class*="-ToolbarSectionBackLink"],[class*="-ToolbarSectionMeta"],[class*="-ToolbarSubSection"]{border-color:var(--rule)!important;background:transparent!important}
+[class*="-EditorContainer"]::before,[class*="-ToolbarContainer"]::before,[class*="-ToolbarContainer"]::after{background:none!important;box-shadow:none!important}
+[class*="-BackCollection"]{color:var(--ink)!important}
+[class*="-BackArrow"]{color:var(--ink)!important}
+
+/* ---------- navigation ---------- */
+[class*="-AppHeaderNavLink"],[class*="-AppHeaderButton"],[class*="-AppHeaderLink"],[class*="-AppHeaderSiteLink"],[class*="-AppHeaderTestRepoIndicator"]{color:var(--mute)!important;font-weight:500!important}
+[class*="-AppHeaderNavLink"] svg,[class*="-AppHeaderButton"] svg{color:inherit!important;fill:currentColor}
+[class*="-AppHeaderNavLink"]:hover,[class*="-AppHeaderSiteLink"]:hover,[class*="-AppHeaderNavLink"][aria-current],[class*="-AppHeaderNavLink"].active{color:var(--ink)!important}
+[class*="-AppHeaderNavLink"][aria-current],[class*="-AppHeaderNavLink"].active{box-shadow:inset 0 -2px 0 var(--acc)}
+[class*="-SidebarNavLink"]{color:var(--mute)!important;border-left-color:transparent!important;background:transparent!important}
+[class*="-SidebarNavLink"]:hover{color:var(--ink)!important;background:var(--hover)!important}
+[class*="-SidebarNavLink"][class*="Active"],[class*="-SidebarNavLink"][aria-current]{color:var(--ink)!important;background:var(--hover)!important;border-left-color:var(--acc)!important;font-weight:500}
+[class*="-SidebarNavLink"] svg{color:inherit!important}
+[class*="-ViewControlsButton"],[class*="-ViewControls"] *{color:var(--mute)!important}
+[class*="-ViewControlsButton"][class*="Active"]{color:var(--ink)!important}
+
+/* ---------- buttons: ink pills, like the site's round controls ---------- */
+[class*="-CollectionTopNewButton"],[class*="-AppHeaderQuickNewButton"],[class*="-LoginButton"],[class*="-PublishButton"],
+[class*="-AddButton"],[class*="-ToolbarButton"]{
+  background:var(--ink)!important;color:var(--onink)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;font-weight:500!important}
+[class*="-CollectionTopNewButton"]:hover,[class*="-AppHeaderQuickNewButton"]:hover,[class*="-LoginButton"]:hover,[class*="-PublishButton"]:hover,[class*="-AddButton"]:hover{background:var(--acc)!important;color:#fff!important}
+[class*="-StyledDropdownButton"]::after{border-top-color:currentColor!important}
+[class*="-ControlButton"],[class*="-FileWidgetButton"],[class*="-ExpandButton"],[class*="-TopBarButton"]{
+  background:transparent!important;color:var(--ink)!important;border:1px solid var(--rule2)!important;border-radius:999px!important;box-shadow:none!important}
+[class*="-ControlButton"]:hover,[class*="-FileWidgetButton"]:hover,[class*="-TopBarButton"]:hover{border-color:var(--ink)!important}
+[class*="-FileWidgetButtonRemove"]{color:var(--acc)!important}
+[class*="-ExpandButton"]{border:0!important}
+[class*="-ExpandButton"] svg,[class*="-TopBar"] svg{color:var(--ink)!important}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
+
+/* ---------- form fields ---------- */
+[class*="-FieldLabel"]{background:transparent!important;color:var(--ink)!important;border:0!important;padding:0 0 6px!important;font-weight:500!important;font-size:13px!important;letter-spacing:.04em!important}
+[class*="-ControlContainer"]>input,[class*="-ControlContainer"]>textarea,[class*="-ControlContainer"] input[type=text],[class*="-ControlContainer"] input[type=number],
+[class*="-TextControl"],[class*="-StyledWidget"],[class*="-ObjectControl"],[class*="-ListControl"],[class*="-SearchInput"],[class*="-InputContainer"]>input{
+  background:var(--field)!important;color:var(--ink)!important;border:1px solid var(--rule2)!important;border-radius:6px!important;box-shadow:none!important}
+[class*="-ControlContainer"] input:focus,[class*="-ControlContainer"] textarea:focus,[class*="-SearchInput"]:focus{border-color:var(--ink)!important}
+[class*="-ControlContainer"]>div{border-color:var(--rule2)!important}
+[class*="-ControlContainer"]:focus-within>[class*="-FieldLabel"]{color:var(--acc)!important}
+[class*="-SearchContainer"]{background:transparent!important}
+[class*="-SearchContainer"] svg{color:var(--mute)!important}
+input::placeholder,textarea::placeholder{color:var(--mute)!important;opacity:.8}
+/* lists of photos and nested settings */
+[class*="-ListControl"],[class*="-ObjectControl"],[class*="-StyledWidget"]{background:var(--field)!important}
+[class*="-TopBar-"]:not([class*="-TopBarButton"]),[class*="-TopBarContainer"],[class*="-StyledListItemTopBar"],[class*="-NestedObjectLabel"]{background:var(--tile)!important;color:var(--ink)!important;border-color:var(--rule2)!important}
+[class*="-ListItem"],[class*="-StyledListElement"]{background:var(--field)!important;border-color:var(--rule)!important}
+[class*="-ImageWrapper"],[class*="-StyledImage"],[class*="-StyledThumbnailImage"]{background:var(--tile)!important;border-radius:4px!important}
+/* on / off switch */
+[class*="-ToggleBackground"]{background:var(--rule2)!important}
+[class*="-ToggleContainer"][aria-checked="true"] [class*="-ToggleBackground"]{background:var(--acc)!important}
+[class*="-ToggleHandle"]{background:var(--panel)!important;box-shadow:none!important}
+/* status badge next to the back link, errors */
+[class*="-BackStatus"]{color:var(--acc)!important}
+[class*="-ControlErrorsList"]{color:#b4492c!important}
+
+/* ---------- entry cards in grid view, media library ---------- */
+[class*="-ListCard-"]:hover,[class*="-GridCard"]:hover{border-color:var(--ink)!important}
+[class*="-CardImageWrapper"],[class*="-CardImage"]{background:var(--tile)!important}
+[class*="-LibraryTop"],[class*="-StyledModal"] h1{color:var(--ink)!important}
+
+
+.ReactModal__Overlay{background:color-mix(in srgb,var(--bg) 70%,transparent)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+[class*="-DropdownList"] *{color:var(--ink)!important}
+[class*="-DropdownList"] [role=menuitem]:hover,[class*="-DropdownList"] [role=menuitem]:focus{background:var(--hover)!important}
+
+/* notifications */
+.Toastify__toast{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--rule2);box-shadow:none!important;font-family:Archivo,system-ui,sans-serif!important}
+.Toastify__progress-bar{background:var(--acc)!important}
+
+/* ---------- sign-in page ---------- */
+[class*="-StyledAuthenticationPage"]{background:transparent!important}
+[class*="-StyledAuthenticationPage"]::before{content:"Portfolio editor";display:block;margin-bottom:28px;font:800 clamp(44px,8vw,96px)/.9 Archivo,system-ui,sans-serif;letter-spacing:-.045em;color:var(--ink);text-align:center}
+[class*="-StyledAuthenticationPage"] [class*="-IconWrapper"]{display:none}
+[class*="-StyledAuthenticationPage"] [class*="-LoginButton"]{padding:12px 26px!important;height:auto!important}
+[class*="-AppHeader"] [class*="-IconWrapper"],[class*="-SidebarNavLink"] [class*="-IconWrapper"]{color:inherit!important}
+[class*="-AppHeader"] svg path,[class*="-SidebarNavLink"] svg path{fill:currentColor!important}
+[class*="-AvatarDropdownButton"] svg path{fill:var(--ink)!important}
+[class*="-AvatarPlaceholderIcon"]{background:var(--tile)!important}
+
+/* widget boxes carry no component name of their own: style them by position instead */
+[class*="-ControlContainer"]>:is(div,input,textarea,select):not([class*="-FieldLabel"]):not([class*="-ControlHint"]),
+[class*="-ListItem"]>div{background-color:var(--field)!important;color:var(--ink)!important;border-color:var(--rule2)!important;box-shadow:none!important}
+[class*="-ControlContainer"]:focus-within>:is(div,input,textarea,select):not([class*="-FieldLabel"]){border-color:var(--ink)!important}
+[class*="-FieldLabel"]::before,[class*="-FieldLabel"]::after{display:none!important}
+[class*="-NoPreviewContainer"]{border:0!important;background:transparent!important}
+[class*="-ControlContainer"] label{color:var(--ink)!important}
+
+/* media library */
+.ReactModalPortal>div{background:color-mix(in srgb,var(--bg) 72%,transparent)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+[class*="-LibraryTitle"],[class*="-EmptyMessageContainer"]{color:var(--ink)!important}
+[class*="-CloseButton"]{background:var(--ink)!important;color:var(--onink)!important;box-shadow:none!important}
+[class*="-CloseButton"] svg path{fill:currentColor!important}
+[class*="-ActionButton"],[class*="-DeleteButton"],.nc-fileUploadButton{
+  background:transparent!important;color:var(--ink)!important;border:1px solid var(--rule2)!important;border-radius:999px!important;box-shadow:none!important}
+[class*="-ActionButton"]:not([disabled]):hover,.nc-fileUploadButton:hover{border-color:var(--ink)!important}
+[class*="-ActionButton"][disabled],[class*="-DeleteButton"][disabled]{opacity:.45}
+.nc-fileUploadButton{background:var(--ink)!important;color:var(--onink)!important;border-color:var(--ink)!important}
+[class*="-DeleteButton"]:not([disabled]){color:var(--acc)!important;border-color:var(--acc)!important}
+[class*="-CardGridContainer"] [class*="-Card"]{background:var(--panel)!important;border:1px solid var(--rule)!important;box-shadow:none!important;border-radius:6px!important}
+[class*="-CardGridContainer"] [class*="-Card"][class*="elected"]{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)!important}
+[class*="-CardGridContainer"] p{color:var(--ink)!important}
+.ReactModalPortal [class*="-ButtonsContainer"] button:not([class*="-DeleteButton"]){background:transparent!important;color:var(--ink)!important;border:1px solid var(--rule2)!important;border-radius:999px!important;box-shadow:none!important}
