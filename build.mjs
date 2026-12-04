@@ -265,6 +265,13 @@ const cfg = fill(read(path.join(ROOT, 'static', 'admin', 'config.yml')), {
 });
 fs.writeFileSync(path.join(OUT, 'admin', 'config.yml'), cfg);
 const ver = t => crypto.createHash('sha1').update(t).digest('hex').slice(0, 10);
+// the editor's photo cards show the site's own small copies: album folder + file name -> published small copy
+const thumbs = {};
+for (const a of albums) {
+  for (const p of a.photos) thumbs[`${a.slug}/${p.file}`] = '../' + p.sm;
+  if (a.coverName) thumbs[`${a.slug}/${a.coverName}`] = '../' + a.cover.sm;
+}
+fs.writeFileSync(path.join(OUT, 'admin', 'thumbs.json'), JSON.stringify(thumbs));
 fs.writeFileSync(path.join(OUT, 'admin', 'index.html'), fill(read(path.join(ROOT, 'static', 'admin', 'index.html')),
   { CONFIG_V: ver(cfg), CSS_V: ver(read(path.join(ROOT, 'static', 'admin', 'admin.css'))) }));
 fs.writeFileSync(DIMS_FILE, JSON.stringify(dims));

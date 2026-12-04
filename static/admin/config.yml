@@ -78,7 +78,6 @@ collections:
         hint: 'Drag to reorder. If you leave this list empty, every image in the album folder is shown in file-name order.'
         fields:
           - { label: Photo, name: image, widget: image }
-          - { label: Description (alt text), name: alt, widget: string, required: false, hint: 'What is in the photo, for screen readers. Optional.' }
           - { label: On the sphere, name: sphere, widget: boolean, default: false, required: false, hint: 'Show this photo on the home page sphere, next to the album cover. Photos marked "(on the sphere)" in the list are on it. Changes show on the site a minute or two after Publish.' }
       - label: Notes heading
         name: notes_heading
@@ -90,7 +89,7 @@ collections:
         name: notes
         widget: text
         required: false
-        hint: 'Optional. Leave a blank line between paragraphs.'
+        hint: 'Leave a blank line between paragraphs.'
       - label: Hide this album
         name: hidden
         widget: boolean
@@ -101,7 +100,7 @@ collections:
         widget: object
         collapsed: true
         required: false
-        hint: 'Optional. Every album already gets its own arrangement; change these to tune it.'
+        hint: 'Every album already gets its own arrangement; change these to tune it.'
         fields:
           - { label: Shuffle number, name: seed, widget: number, value_type: int, required: false, hint: 'Any whole number. Change it to rearrange the grid.' }
           - { label: Space between rows (px), name: spacing, widget: number, value_type: int, required: false, min: 0, max: 80 }
