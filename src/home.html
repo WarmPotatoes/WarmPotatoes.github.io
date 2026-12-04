@@ -54,7 +54,7 @@ footer{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
 </style>
 </head>
 <body>
-
+{{LOADER}}
 <div id="stage" tabindex="0" aria-label="Photo series sphere. Drag or use arrow keys to rotate.">
   <div id="world"></div>
 </div>
@@ -86,12 +86,30 @@ const BASE=[...Array(N)].map((_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i
 const order=[...PH.keys()];for(let i=N-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
 const front=BASE.reduce((b,v,i)=>v[2]>BASE[b][2]?i:b,0),cov=order.indexOf(0);[order[front],order[cov]]=[order[cov],order[front]];
 // each photo wanders on its own path: its own distance from the centre and its own slow drift
-const T=BASE.map((v,i)=>{const p=PH[order[i]];return{v,s:p[0],src:p[1],ar:p[2]/p[3],
+const T=BASE.map((v,i)=>{const p=PH[order[i]];return{v,s:p[0],src:p[1],lg:p[4]||p[1],ar:p[2]/p[3],big:false,
   r:.8+rnd()*.32,a1:(5+rnd()*9)*D,a2:(5+rnd()*9)*D,w1:.25+rnd()*.35,w2:.2+rnd()*.35,w3:.3+rnd()*.4,p1:rnd()*6.3,p2:rnd()*6.3,p3:rnd()*6.3,calm:0}});
 
 world.innerHTML=T.map((t,i)=>`<div class="card" data-i="${i}"><img alt="" decoding="async" src="${t.src}"></div>`).join('');
-const cards=[...world.children];
-cards.forEach((c,i)=>c.querySelector('img').alt=S[T[i].s][0]+' photograph');
+const cards=[...world.children],imgs=cards.map(c=>c.firstElementChild);
+imgs.forEach((im,i)=>im.alt=S[T[i].s][0]+' photograph');
+// loading screen: wait for the small prints (and the first large one), then fade it out
+{const ld=document.getElementById('loader'),bar=document.getElementById('lbar'),num=document.getElementById('lnum');
+ let n=0;const total=imgs.length,done=()=>{n++;num.textContent=String(n).padStart(2,'0');bar.style.transform=`scaleX(${n/total})`;if(n>=total)finish()};
+ const finish=()=>{if(!ld||ld.hidden||ld.classList.contains('out'))return;ld.classList.add('out');setTimeout(()=>ld.hidden=true,700)};
+ document.getElementById('ltot').textContent=String(total).padStart(2,'0');
+ imgs.forEach(im=>{if(im.complete)done();else{im.addEventListener('load',done,{once:true});im.addEventListener('error',done,{once:true})}});
+ setTimeout(finish,15000);}   // never keep people waiting on one slow photo
+// a print is drawn small until it comes to the front; the focused one is drawn full size from the large copy
+const SMALL=.5;
+function setBig(i,on){const t=T[i];
+  if(t.big!==on){t.big=on;sizeCard(i);if(!on&&imgs[i].getAttribute('src')!==t.src)imgs[i].src=t.src}
+  // the large copy is fetched once the sphere comes to rest, not for every photo passed while spinning
+  if(on&&!dragging&&!t.lgReq&&t.lg!==t.src){t.lgReq=true;const pre=new Image();pre.src=t.lg;
+    (pre.decode?pre.decode():Promise.resolve()).then(()=>{t.lgOk=true}).catch(()=>{t.lgReq=false})}
+  if(on&&t.lgOk&&imgs[i].getAttribute('src')!==t.lg)imgs[i].src=t.lg;
+}
+function sizeCard(i){const t=T[i],f=t.big?1:SMALL,w=t.cw*f,h=t.ch*f;
+  cards[i].style.cssText=`width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;border-radius:${Math.min(w,h)*.035}px`;t.zi=t.veil=null}
 
 // rotation of the whole swarm as a 3x3 matrix: turns freely in every direction, over the top and under the bottom
 let M=[1,0,0,0,1,0,0,0,1];
@@ -110,8 +128,8 @@ function layout(){
   // read the window size: the swarm's outline (about half the radius after perspective) reaches the screen edges in both directions
   RX=w/2/.51*.96;RY=h/2/.51*.96;R=Math.min(RX,RY);
   T.forEach((t,i)=>{let cw=Math.sqrt(HERO*HERO/1.28*t.ar),ch=cw/t.ar;if(ch>HMAX){ch=HMAX;cw=ch*t.ar}
-    t.cw=cw;t.rad=(cw/RX+ch/RY)/4*FW/HERO;   // the photo's half-size measured on the sphere
-    cards[i].style.cssText=`width:${cw}px;height:${ch}px;margin:${-ch/2}px 0 0 ${-cw/2}px;border-radius:${Math.min(cw,ch)*.035}px`;});
+    t.cw=cw;t.ch=ch;t.rad=(cw/RX+ch/RY)/4*FW/HERO;   // the photo's half-size measured on the sphere
+    sizeCard(i);});
 }
 // each photo moves on its own across the sphere; when two get too close they bounce off each other
 const SPEED=.035,dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -121,9 +139,9 @@ function physics(dt){
   T.forEach((t,i)=>{t.pin=i===focus&&!dragging;if(t.pin)t.vel=[0,0,0];
     else{const w=tangent(t.p);t.vel=t.vel.map((x,j)=>x+w[j]*SPEED*.2*dt)}});   // a gentle wander keeps every path its own
   for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
-    const a=T[i],b=T[j],d=[a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2]],dist=Math.hypot(...d);
-    const D0=a.rad+b.rad;   // they touch when their real edges meet
-    if(dist>=D0||dist<1e-6)continue;
+    const a=T[i],b=T[j],dx=a.p[0]-b.p[0],dy=a.p[1]-b.p[1],dz=a.p[2]-b.p[2],D0=a.rad+b.rad;   // they touch when their real edges meet
+    const d2=dx*dx+dy*dy+dz*dz;if(d2>=D0*D0||d2<1e-12)continue;
+    const d=[dx,dy,dz],dist=Math.sqrt(d2);
     const n=d.map(x=>x/dist),rel=dot3(a.vel,n)-dot3(b.vel,n);
     if(rel<0){ // approaching: bounce, swapping the speed along the line between them
       if(a.pin)b.vel=b.vel.map((x,k)=>x+2*rel*n[k]);
@@ -147,31 +165,39 @@ function dirOf(t,time){
 // hover tilt: the photo under a mouse pointer leans so the spot under the pointer comes toward the viewer
 let hx=null,hy=null,hovI=-1;const TILT=14;   // max degrees
 T.forEach(t=>{t.rx=0;t.ry=0});
-stage.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){hx=null;return}hx=e.clientX;hy=e.clientY});
-stage.addEventListener('pointerleave',()=>{hx=null});
+// finding the photo under the pointer is costly, so it is done when the pointer moves, not every frame
+let hovDirty=false;
+stage.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){hx=null;return}hx=e.clientX;hy=e.clientY;hovDirty=true});
+stage.addEventListener('pointerleave',()=>{hx=null;hovI=-1});
 function frame(now){
   const time=(now-t0)/1000*.33,dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;
   if(!reduce)physics(dt);
   heroAmt+=((dragging?0:1)-heroAmt)*.12;   // the focused photo eases back into the swarm while you drag
   if(snap){const k=snap.dur?Math.min(1,(now-snap.t)/snap.dur):1,e=1-Math.pow(1-k,4);M=mul(rod(snap.u,snap.th*e),snap.M0);if(k>=1)snap=null}
-  hovI=-1;
-  if(hx!==null&&!dragging&&!reduce){const el=document.elementsFromPoint(hx,hy).find(x=>x.classList&&x.classList.contains('card'));if(el)hovI=+el.dataset.i}
-  const ox=innerWidth/2,oy=innerHeight/2,cw=cards[0].offsetWidth,ch=cards[0].offsetHeight;
+  // while spinning, the photo it would land on if let go now is lifted slightly larger
+  if(dragging){if(now-lt>120)vx=vy=0;const n=nearestWith(turn(vx*220,vy*220));if(n!==focus)setCaption(n)}
+  if(hx===null||dragging||reduce)hovI=-1;
+  else if(hovDirty){hovDirty=false;hovI=-1;const el=document.elementsFromPoint(hx,hy).find(x=>x.classList&&x.classList.contains('card'));if(el)hovI=+el.dataset.i}
+  const ox=innerWidth/2,oy=innerHeight/2;
   T.forEach((t,i)=>{
     t.calm+=((i===focus&&!dragging?1:0)-t.calm)*.08;
     const[x,y,z]=dirOf(t,time),len=Math.hypot(x,y,z),k=(C-1)/(C-z);
     const al=z/len,n0=Math.max(0,(al-.985)/.015),near=n0*n0*(3-2*n0)*(i===focus?heroAmt:0);
     // at rest the whole swarm comes closer (about 1.35x); while dragging it returns to its normal size. The focused photo is unaffected.
-    const zm=1+.35*heroAmt,sc=k*FW/HERO*zm*(1-near)+near;
+    t.lift=(t.lift||0)+((dragging&&i===focus?1:0)-(t.lift||0))*.2;
+    const zm=1+.35*heroAmt,sc=(k*FW/HERO*zm*(1-near)+near)*(1+.45*t.lift);
     const px=x*RX*k*zm*(1-near),py=y*RY*k*zm*(1-near);
     let tx=0,ty=0;
-    if(i===hovI){const nx=Math.max(-1,Math.min(1,(hx-ox-px)/(cw*sc/2))),ny=Math.max(-1,Math.min(1,(hy-oy-py)/(ch*sc/2)));tx=ny*TILT;ty=-nx*TILT}
+    if(i===hovI){const nx=Math.max(-1,Math.min(1,(hx-ox-px)/(t.cw*sc/2))),ny=Math.max(-1,Math.min(1,(hy-oy-py)/(t.ch*sc/2)));tx=ny*TILT;ty=-nx*TILT}
     t.rx+=(tx-t.rx)*.15;t.ry+=(ty-t.ry)*.15;
+    setBig(i,i===focus||near>.01||t.lift>.01);
+    const f=t.big?1:SMALL,cw=t.cw*f;
     const tilt=Math.abs(t.rx)+Math.abs(t.ry)>.05?` perspective(${(cw*2.5).toFixed(0)}px) rotateX(${t.rx.toFixed(2)}deg) rotateY(${t.ry.toFixed(2)}deg)`:'';
-    cards[i].style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) scale(${sc.toFixed(4)})${tilt}`;
-    cards[i].style.zIndex=Math.round(z*1000)+1500+(near>0?2000:0);
-    cards[i].style.setProperty('--veil',Math.max(0,(1-z)*.14).toFixed(3));
-    cards[i].classList.toggle('front',near>.5);
+    cards[i].style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) scale(${(sc/f).toFixed(4)})${tilt}`;
+    // only touch stacking order and the depth veil when they change, so the browser restyles less
+    const zi=Math.round(z*1000)+1500+(near>0||t.lift>.05?2000:0);if(zi!==t.zi){t.zi=zi;cards[i].style.zIndex=zi}
+    const veil=Math.max(0,(1-z)*.14).toFixed(2);if(veil!==t.veil){t.veil=veil;cards[i].style.setProperty('--veil',veil)}
+    const fr=near>.5||t.lift>.5;if(fr!==t.fr){t.fr=fr;cards[i].classList.toggle('front',fr)}
   });
   requestAnimationFrame(frame);
 }
@@ -209,7 +235,6 @@ stage.addEventListener('pointermove',e=>{
   down.x=e.clientX;down.y=e.clientY;lt=now;
   M=turn(dx*K(),dy*K());
   vx=.8*vx+.2*(dx*K()/dt);vy=.8*vy+.2*(dy*K()/dt);
-  const n=nearestWith(M);if(n!==focus)setCaption(n);
 });
 function release(e){
   if(!down)return;down=null;
@@ -219,7 +244,7 @@ function release(e){
   }
   dragging=false;stage.classList.remove('drag');
   if(performance.now()-lt>120)vx=vy=0;
-  goTo(nearestWith(turn(vx*220,vy*220)));
+  goTo(nearestWith(turn(vx*220,vy*220)));   // the same photo that was lifted while spinning
 }
 stage.addEventListener('pointerup',release);
 stage.addEventListener('pointercancel',release);

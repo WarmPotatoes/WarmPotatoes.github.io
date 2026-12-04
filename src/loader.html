@@ -1,0 +1,25 @@
+<!-- loading screen: shown until the first photographs have arrived (the page script counts them and fades it out) -->
+<style>
+#loader{position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 18px) max(4vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(4vw,16px,env(safe-area-inset-left,0px));transition:opacity .6s ease,visibility 0s .6s;font:16px/1.5 Archivo,system-ui,sans-serif}
+#loader::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.09;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #loader::before{opacity:.055;mix-blend-mode:screen}}
+:root[data-theme=dark] #loader::before{opacity:.055;mix-blend-mode:screen}
+#loader.out{opacity:0;visibility:hidden}
+#loader .lname{position:relative;font-weight:800;font-size:18px;letter-spacing:-.01em;white-space:nowrap}
+#loader .lfoot{position:relative}
+#loader .lcount{margin:0;font-weight:800;font-size:clamp(56px,11vw,148px);line-height:.9;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#loader .lcount span{color:var(--mute)}
+#loader .lmeta{margin-top:10px;font-size:15px;color:var(--mute)}
+#loader .ltrack{margin-top:18px;height:1px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden}
+#lbar{height:100%;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s ease}
+@media(prefers-reduced-motion:reduce){#loader,#lbar{transition:none}}
+</style>
+<noscript><style>#loader{display:none}</style></noscript>
+<div id="loader" role="status" aria-label="Loading photographs">
+  <div class="lname">{{NAME}}</div>
+  <div class="lfoot">
+    <p class="lcount"><b id="lnum">00</b><span> / <span id="ltot">00</span></span></p>
+    <div class="lmeta">Developing the prints</div>
+    <div class="ltrack"><div id="lbar"></div></div>
+  </div>
+</div>

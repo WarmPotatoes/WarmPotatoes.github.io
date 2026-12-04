@@ -112,7 +112,7 @@ undone from the repository's history.
 
 Tips:
 - Export JPEGs at about 2500 px on the long side. Bigger files work but make the repository heavy;
-  the site makes its own 1600 px copies either way.
+  the site makes its own 1600 px and 800 px copies either way (the small ones keep the sphere and album grids fast).
 - **Many photos at once:** upload them straight into the album's folder on GitHub
   (`content/albums/<album>/` → *Add file → Upload files*) and leave the album's **Photos** list empty;
   the site then shows every image in that folder in file-name order.

@@ -9,7 +9,8 @@
 //   _site/index.html                  the sphere (cover + a few photos from every album)
 //   _site/albums/<slug>/index.html    one page per album, grid arranged from its layout settings
 //   _site/contact/index.html          bio, email and links, with a strip of album covers
-//   _site/photos/<slug>/<file>.jpg    web-sized copies of every photo
+//   _site/photos/<slug>/<file>.jpg    web-sized copies of every photo (1600 px)
+//   _site/photos/<slug>/sm/<file>.jpg small copies (800 px) for the sphere and album grids
 //   _site/admin/                      Decap CMS
 //
 // Usage: node build.mjs            (env: DECAP_OAUTH_URL, SITE_REPO, SITE_BRANCH)
@@ -21,7 +22,8 @@ const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(ROOT, '_site');
 const CACHE = path.join(ROOT, '.cache', 'photos');
 const ALBUMS = path.join(ROOT, 'content', 'albums');
-const MAX_EDGE = 1600;          // longest side of the web copies, in pixels
+const MAX_EDGE = 1600;          // longest side of the large web copies, in pixels
+const SMALL_EDGE = 800;         // longest side of the small copies used in the sphere and album grids
 const SPHERE_PER_ALBUM = 6;     // photos per album in the sphere, besides the cover
 const IMG_EXT = /\.(jpe?g|png|webp|avif|tiff?)$/i;
 
@@ -41,15 +43,14 @@ fs.mkdirSync(CACHE, { recursive: true });
 const DIMS_FILE = path.join(CACHE, 'dims.json');
 const dims = fs.existsSync(DIMS_FILE) ? JSON.parse(read(DIMS_FILE)) : {};
 
-async function webPhoto(src, destRel) {
-  const buf = fs.readFileSync(src);
-  const hash = crypto.createHash('sha1').update(buf).digest('hex') + (sharp ? `-${MAX_EDGE}` : '-orig');
+async function resized(buf, src, edge, quality) {
+  const hash = crypto.createHash('sha1').update(buf).digest('hex') + (sharp ? `-${edge}` : '-orig');
   const cached = path.join(CACHE, hash + (sharp ? '.jpg' : path.extname(src).toLowerCase()));
   if (!fs.existsSync(cached) || !dims[hash]) {
     if (sharp) {
       const info = await sharp(buf).rotate()   // honour camera orientation
-        .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
-        .jpeg({ quality: 82, mozjpeg: true, progressive: true })
+        .resize({ width: edge, height: edge, fit: 'inside', withoutEnlargement: true })
+        .jpeg({ quality, mozjpeg: true, progressive: true })
         .toFile(cached);
       dims[hash] = [info.width, info.height];
     } else {
@@ -57,11 +58,22 @@ async function webPhoto(src, destRel) {
       dims[hash] = headerSize(buf) || [3, 2];
     }
   }
+  return { cached, dims: dims[hash] };
+}
+
+// every photo gets two copies: a large one for viewing and a small one for the sphere and the album grid
+async function webPhoto(src, destRel) {
+  const buf = fs.readFileSync(src);
+  const big = await resized(buf, src, MAX_EDGE, 82);
+  const small = sharp ? await resized(buf, src, SMALL_EDGE, 76) : big;
   const ext = sharp ? '.jpg' : path.extname(src).toLowerCase();
   const rel = destRel.replace(/\.[^.]+$/, ext);
-  fs.mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true });
-  fs.copyFileSync(cached, path.join(OUT, rel));
-  return { src: rel, w: dims[hash][0], h: dims[hash][1] };
+  const smRel = path.posix.join(path.posix.dirname(rel), 'sm', path.posix.basename(rel));
+  for (const [from, to] of [[big.cached, rel], [small.cached, smRel]]) {
+    fs.mkdirSync(path.dirname(path.join(OUT, to)), { recursive: true });
+    fs.copyFileSync(from, path.join(OUT, to));
+  }
+  return { src: rel, sm: smRel, w: big.dims[0], h: big.dims[1], sw: small.dims[0] };
 }
 
 // width/height from a JPEG or PNG header, for builds without sharp
@@ -151,13 +163,15 @@ const head = (title, desc, img, rel) => [
 // sphere: each album's cover and a few photos spread evenly through it
 const PH = [];
 for (const a of albums) {
-  PH.push([a.slug, a.cover.src, a.cover.w, a.cover.h]);
+  PH.push([a.slug, a.cover.sm, a.cover.w, a.cover.h, a.cover.src]);
   const n = a.photos.length, k = Math.min(SPHERE_PER_ALBUM, n);
-  for (let j = 0; j < k; j++) { const p = a.photos[Math.floor((j + 0.5) * n / k)]; PH.push([a.slug, p.src, p.w, p.h]); }
+  for (let j = 0; j < k; j++) { const p = a.photos[Math.floor((j + 0.5) * n / k)]; PH.push([a.slug, p.sm, p.w, p.h, p.src]); }
 }
 const S = Object.fromEntries(albums.map(a => [a.slug, [a.title, a.year]]));
 const ALBUM = Object.fromEntries(albums.map(a => [a.slug, `albums/${a.slug}/`]));
+const LOADER = fill(read(path.join(ROOT, 'src', 'loader.html')), { NAME: esc(name) });
 fs.writeFileSync(path.join(OUT, 'index.html'), fill(read(path.join(ROOT, 'src', 'home.html')), {
+  LOADER,
   HEAD: head(name, site.description || `Photographs by ${name}`, albums[0].cover.src, ''),
   NAME: esc(name),
   FIRST_TITLE: esc(albums[0].title), FIRST_YEAR: esc(albums[0].year),
@@ -175,11 +189,12 @@ albums.forEach((a, i) => {
   const dir = path.join(OUT, 'albums', a.slug);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), fill(albumTpl, {
+    LOADER,
     HEAD: head(`${a.title} · ${name}`, `${a.title}${a.year ? ', ' + a.year : ''}. Photographs by ${name}.`, a.cover.src, '../../'),
     NAME: esc(name),
     TITLE: esc(a.title), YEAR: esc(a.year), COUNT: String(a.photos.length).padStart(2, '0'),
     NOTE: notes, LINKS: links,
-    DATA: json({ TITLE: a.title, R: a.recipe, P: a.photos.map(p => ['../../' + p.src, p.w, p.h, p.alt]) }),
+    DATA: json({ TITLE: a.title, R: a.recipe, P: a.photos.map(p => ['../../' + p.src, p.w, p.h, p.alt, '../../' + p.sm, p.sw]) }),
   }));
   console.log(`✓ ${a.slug}: ${a.photos.length} photos`);
 });
@@ -200,7 +215,7 @@ fs.writeFileSync(path.join(OUT, 'contact', 'index.html'), fill(read(path.join(RO
   LINKS: (mainRows ? `  <ul class="links">\n${mainRows}\n  </ul>\n` : '') +
     (support ? `  <p class="sub">${esc(site.support_heading || 'Support the work')}</p>\n  <ul class="links small" style="margin-top:0">\n${support}\n  </ul>\n` : ''),
   FOOTER: esc(site.contact_footer || `© ${name}`),
-  DATA: json({ EMAIL: email, ALBUMS: albums.map(a => [`../albums/${a.slug}/`, '../' + a.cover.src, a.title]) }),
+  DATA: json({ EMAIL: email, ALBUMS: albums.map(a => [`../albums/${a.slug}/`, '../' + a.cover.sm, a.title]) }),
 }));
 
 // static files, then the CMS config with this repository filled in
