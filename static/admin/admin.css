@@ -158,7 +158,8 @@ p{color:var(--color-muted)}
 [class*="-ControlContainer"]{margin-top:var(--space-lg)!important}
 [class*="-FieldLabel"]{background:transparent!important;color:var(--color-ink)!important;border:0!important;padding:0 0 var(--space-xs)!important;
   font-weight:500!important;font-size:var(--text-md)!important;letter-spacing:0!important;text-transform:none!important;transition:color var(--dur-micro) var(--ease-out)!important}
-[class*="-FieldLabel"] span{color:var(--color-muted)!important;font-weight:400!important}
+/* no "(optional)" after field names */
+[class*="-FieldLabel"] span{display:none!important}
 [class*="-FieldLabel"]::before,[class*="-FieldLabel"]::after{display:none!important}
 [class*="-ControlContainer"]:focus-within>[class*="-FieldLabel"]{color:var(--color-accent)!important}
 [class*="-ControlHint"]{font-size:var(--text-sm)!important;line-height:1.45!important;color:var(--color-muted)!important;padding-top:var(--space-xs)!important}
@@ -206,6 +207,62 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opac
 [class*="-ControlContainer"] span>div:has(>[class*="-ImageWrapper"])>div:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-xs)}
 [class*="-FileWidgetButton"]{margin:0!important;padding:var(--space-xs) var(--space-md)!important;font-size:var(--text-sm)!important;line-height:1.2!important;height:auto!important}
 
+/* ---------- album photos: a grid of cards ---------- */
+/* each card is the photo; clicking it turns the card over to its settings (on the sphere, replace, delete) */
+.photo-cards :has(>.pcard){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:var(--space-md);padding:var(--space-md) 0!important;perspective:1400px}
+.photo-cards .pcard{display:block!important;position:relative;aspect-ratio:4/5;min-width:0;padding:0!important;
+  margin:0!important;border:1px solid var(--color-rule)!important;border-radius:var(--radius-frame);background:var(--color-paper-2)!important;color:var(--color-ink);overflow:hidden}
+.photo-cards .pcard>[class*="-NestedObjectLabel"]{display:none!important}
+.pcard-face{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;
+  background:var(--color-paper-3);color:var(--color-ink);font:inherit;cursor:pointer;text-align:center}
+.pcard-face img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity var(--dur-micro) var(--ease-out)}
+.pcard-face:hover img{opacity:.86}
+.pcard-face:active img{opacity:.76}
+.pcard-face:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+.pcard-name{display:none}
+.pcard-face.no-thumb img{display:none}
+.pcard-face.no-thumb .pcard-name{display:grid;place-items:center;height:100%;padding:var(--space-sm);font-size:var(--text-sm);color:var(--color-muted);overflow-wrap:anywhere}
+.pcard-mark{display:none;position:absolute;left:var(--space-xs);bottom:var(--space-xs);padding:var(--space-2xs) var(--space-xs);
+  border-radius:var(--radius-pill);background:var(--color-paper-2);color:var(--color-ink);font-size:var(--text-xs);line-height:1.2}
+.pcard.on-sphere .pcard-mark{display:block}
+/* the front: only the drag handle, in the corner, when the pointer is over the card */
+.photo-cards .pcard>[class*="-StyledListItemTopBar"]{display:flex!important;position:absolute;z-index:2;gap:var(--space-xs);align-items:center}
+.photo-cards .pcard:not([data-open="true"])>[class*="-StyledListItemTopBar"]{top:var(--space-xs);right:var(--space-xs)}
+.photo-cards .pcard:not([data-open="true"])>[class*="-StyledListItemTopBar"]>button{display:none!important}
+.photo-cards .pcard [class*="-StyledListItemTopBar"]>[role=button]{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--radius-pill);
+  background:var(--color-paper-2);color:var(--color-ink);opacity:0;transition:opacity var(--dur-micro) var(--ease-out)}
+.photo-cards .pcard:hover [class*="-StyledListItemTopBar"]>[role=button],.photo-cards .pcard [class*="-StyledListItemTopBar"]>[role=button]:focus-visible{opacity:1}
+.photo-cards .pcard [class*="-StyledListItemTopBar"]>[role=button]:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+@media(hover:none){.photo-cards .pcard [class*="-StyledListItemTopBar"]>[role=button]{opacity:1}}
+/* the back */
+.photo-cards .pcard[data-open="true"]>.pcard-face{display:none}
+.photo-cards .pcard[data-open="true"]>[class*="-StyledListItemTopBar"]{left:var(--space-sm);right:var(--space-sm);bottom:var(--space-sm);justify-content:space-between}
+.photo-cards .pcard[data-open="true"]>[class*="-StyledListItemTopBar"]>[role=button]{display:none}
+.photo-cards .pcard[data-open="true"]>[class*="-StyledListItemTopBar"]>button{width:auto!important;height:auto!important;padding:var(--space-2xs) var(--space-sm)!important;border-radius:var(--radius-pill)!important;font-size:var(--text-sm)!important;line-height:1.3!important}
+.photo-cards .pcard[data-open="true"]>[class*="-StyledListItemTopBar"]>button [class*="-IconWrapper"]{display:none}
+.photo-cards .pcard[data-open="true"]>[class*="-StyledListItemTopBar"]>button:first-child::before{content:"Done"}
+.photo-cards .pcard[data-open="true"]>[class*="-StyledListItemTopBar"]>button:last-child::before{content:"Delete"}
+.photo-cards .pcard[data-open="true"]>[class*="-StyledListItemTopBar"]>button:last-child{color:var(--color-error)!important;border-color:var(--color-error)!important}
+.photo-cards .pcard[data-open="true"]>[class*="-StyledListItemTopBar"]>button:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.photo-cards .pcard>div:not([class*="-StyledListItemTopBar"]):not([class*="-NestedObjectLabel"]){position:absolute;inset:0;overflow:auto;padding:var(--space-sm) var(--space-sm) 56px!important}
+.photo-cards .pcard>div:not([class*="-StyledListItemTopBar"]):not([class*="-NestedObjectLabel"])>div{display:flex;flex-direction:column;justify-content:center;gap:var(--space-md);min-height:100%}
+.pcard [class*="-ControlContainer"]{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+.pcard [class*="-ControlHint"],.pcard [class*="-ImageWrapper"],.pcard [class*="-FileWidgetButtonRemove"],
+.pcard [class*="-ControlContainer"]:has([class*="-FileWidgetButton"])>[class*="-ControlTopbar"],
+.pcard [class*="-FileWidgetButton"]:not([class*="Remove"]):nth-child(2){display:none!important}
+.photo-cards .pcard [class*="-ControlContainer"]>div:not([class*="-FieldLabel"]):not([class*="-ControlHint"]):not([class*="-ControlTopbar"]):not([class*="-ControlErrorsList"]){background:transparent!important;border:0!important;min-height:0}
+.pcard [class*="-FileWidgetButton"]{white-space:nowrap}
+.pcard [class*="-ControlContainer"] span>div:has(>[class*="-ImageWrapper"]){padding:0}
+.pcard [class*="-ControlContainer"]:has([role=switch]){display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm)}
+.pcard [class*="-ControlContainer"]:has([role=switch]) [class*="-FieldLabel"]{padding:0!important;font-size:var(--text-sm)!important}
+/* dragging: Decap slides the other photos sideways as if in one row, which scatters a grid; keep them still and lift the one being moved */
+.photo-cards .pcard[style*="transition"]{transform:none!important}
+.photo-cards .pcard[style*="translate3d"]:not([style*="transition"]){z-index:5;border-color:var(--color-accent)!important}
+.pcard [class*="-ToggleHandle"]{box-shadow:0 0 0 1px var(--color-rule-2)!important}
+.pcard [class*="-ControlContainer"]:has([role=switch])>div:not([class*="-ControlTopbar"]){padding:0!important}
+.pcard.turn{animation:pcard-turn var(--dur-short) var(--ease-out)}
+@keyframes pcard-turn{from{transform:rotateY(-90deg)}to{transform:none}}
+
 /* on / off switch */
 [class*="-ToggleBackground"]{background:var(--color-rule-2)!important}
 [class*="-ToggleContainer"][aria-checked="true"] [class*="-ToggleBackground"]{background:var(--color-accent)!important}
@@ -234,6 +291,21 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opac
 [class*="-StyledAuthenticationPage"]::before{content:"Portfolio editor";display:block;margin-bottom:28px;font:800 clamp(44px,8vw,96px)/.9 var(--font-display);letter-spacing:-.045em;color:var(--color-ink);text-align:center;overflow-wrap:break-word;min-width:0}
 [class*="-StyledAuthenticationPage"] [class*="-IconWrapper"]{display:none}
 [class*="-StyledAuthenticationPage"] [class*="-LoginButton"]{padding:var(--space-sm) var(--space-lg)!important;height:auto!important;font-size:var(--text-md)!important}
+
+/* ---------- Site settings: its form in the main page ---------- */
+html.settings-page [class*="-CollectionControlsContainer"],html.settings-page [class*="-CardsGrid"]{display:none!important}
+.site-settings iframe{display:block;width:100%;height:80vh;border:0;background:transparent}
+/* inside that frame: only the form and its Publish button */
+html.embed body::before{display:none}
+html.embed,html.embed body{background:transparent!important}
+html.embed [class*="-ToolbarSectionBackLink"],html.embed [class*="-ToolbarSectionMeta"]{display:none!important}
+html.embed [class*="-ToolbarContainer"]{position:static!important;background:transparent!important;border-bottom:1px solid var(--color-rule)!important;min-width:0!important}
+html.embed [class*="-ToolbarSectionMain"]{padding:0!important}
+/* "Check for Preview" looks up a live page Site settings does not have */
+html.embed [class*="-PreviewButtonContainer"]{display:none!important}
+html.embed [class*="-EditorContainer"]{position:static!important;height:auto!important;min-width:0!important;padding:0!important;margin:0!important}
+html.embed [class*="-Editor-"],html.embed [class*="-Editor "]{height:auto!important}
+html.embed [class*="-ControlPaneContainer"]{overflow:visible!important;height:auto!important;max-width:none!important;padding:0!important}
 
 /* ---------- phones ---------- */
 /* Decap's editor is fixed at 800 px wide, which pushes fields off screen; let it fit */

@@ -15,7 +15,13 @@
 </head>
 <body>
   <!-- Decap CMS reads config.yml next to this file. Pinned version: bump it deliberately. -->
+  <script>
+    // Site settings shows inside the main page in a frame holding a second copy of the editor ("?embed").
+    // That copy starts by hand so it can skip the "View live" lookup, which fails for Site settings in Decap 3.18.0.
+    if (new URLSearchParams(location.search).has('embed')) window.CMS_MANUAL_INIT = true;
+  </script>
   <script src="https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js"></script>
+  <script>if (window.CMS_MANUAL_INIT) CMS.init({ config: { show_preview_links: false } });</script>
   <script>
   // Decap shows "Unknown" when the GitHub account has no display name; show the GitHub username instead
   (() => {
@@ -37,18 +43,109 @@
     }).observe(document.body, { childList: true, subtree: true });
   })();
 
-  // Site settings is a single file, so its tab opens the form straight away instead of a list with one card in it
+  // Site settings: clicking its tab shows the form in the main page, next to the collection list
   (() => {
-    const list = /^#\/collections\/settings\/?$/;
-    const form = '#/collections/settings/entries/site';
-    const go = () => { if (list.test(location.hash)) location.replace(form); };
-    addEventListener('hashchange', go);
-    go();
-    // from that form, the back arrow would land on the list again (and bounce back): send it to the albums
-    document.addEventListener('click', e => {
-      const back = e.target.closest && e.target.closest('a[class*="-ToolbarSectionBackLink"]');
-      if (back && location.hash.startsWith(form)) { e.preventDefault(); e.stopPropagation(); location.hash = '#/collections/albums'; }
-    }, true);
+    const FORM = '#/collections/settings/entries/site';
+    if (new URLSearchParams(location.search).has('embed')) {
+      // inside the frame: only the form and its Publish button, and tell the page how tall the form is
+      document.documentElement.classList.add('embed');
+      if (!location.hash.startsWith(FORM)) location.replace(FORM);
+      const fit = () => {
+        const pane = document.querySelector('[class*="-ControlPaneContainer"]');
+        const bar = document.querySelector('[class*="-ToolbarContainer"]');
+        if (pane && bar) parent.postMessage({ settingsHeight: bar.offsetHeight + pane.scrollHeight + 24 }, location.origin);
+      };
+      new MutationObserver(fit).observe(document.body, { childList: true, subtree: true, attributes: true });
+      addEventListener('resize', fit);
+      return;
+    }
+    const PAGE = /^#\/collections\/settings\/?(\?.*)?$/;
+    const fix = () => { if (/^#\/collections\/settings\/entries\//.test(location.hash)) location.replace('#/collections/settings'); };
+    addEventListener('hashchange', fix);
+    fix();
+    let box = null;
+    const place = () => {
+      const on = PAGE.test(location.hash);
+      document.documentElement.classList.toggle('settings-page', on);
+      const main = document.querySelector('[class*="-CollectionMain"]');
+      if (!on || !main) { if (box && box.isConnected) box.remove(); return; }
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'site-settings';
+        box.innerHTML = '<iframe title="Site settings form" src="./?embed' + FORM + '"></iframe>';
+      }
+      if (box.parentNode !== main) main.appendChild(box);
+    };
+    addEventListener('message', e => {
+      if (e.origin === location.origin && e.data && e.data.settingsHeight && box)
+        box.firstChild.style.height = Math.ceil(e.data.settingsHeight) + 'px';
+    });
+    addEventListener('hashchange', place);
+    new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
+  })();
+
+  // Album photos as a grid of cards: the card shows the photo; clicking it turns it over to its settings
+  // (on the sphere, replace, delete). Decap draws the list; this adds the picture side and the turning.
+  (() => {
+    let thumbs = {};
+    fetch('thumbs.json').then(r => (r.ok ? r.json() : {})).then(t => { thumbs = t; soon(); }).catch(() => {});
+    const SUFFIX = ' (on the sphere)';
+    const slug = () => (location.hash.match(/^#\/collections\/albums\/entries\/([^/?]+)/) || [])[1];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      for (const list of document.querySelectorAll('[id^="photos-field"]')) {
+        if (!list.classList.contains('photo-cards')) list.classList.add('photo-cards');
+        for (const item of list.querySelectorAll(':scope [class*="-ListItem"]')) {
+          if (item.parentElement.closest('[class*="-ListItem"]')) continue;
+          const bar = item.querySelector(':scope > [class*="-StyledListItemTopBar"]');
+          const label = item.querySelector(':scope > [class*="-NestedObjectLabel"]');
+          if (!bar || !label) continue;
+          if (!item.classList.contains('pcard')) item.classList.add('pcard');
+          // Decap hides a closed photo's fields; the card is open when they show
+          const fields = [...item.children].find(c => c !== bar && c !== label && !c.classList.contains('pcard-face'));
+          const open = !!fields && getComputedStyle(fields).display !== 'none';
+          if (item.dataset.open !== String(open)) {
+            if (item.dataset.open !== undefined && !reduce.matches) {
+              item.classList.remove('turn'); void item.offsetWidth; item.classList.add('turn');
+            }
+            item.dataset.open = String(open);
+          }
+          const text = label.textContent;
+          const file = text.endsWith(SUFFIX) ? text.slice(0, -SUFFIX.length) : text;
+          item.classList.toggle('on-sphere', text.endsWith(SUFFIX));
+          let face = item.querySelector(':scope > .pcard-face');
+          if (!face) {
+            face = document.createElement('button');
+            face.type = 'button';
+            face.className = 'pcard-face';
+            face.innerHTML = '<img alt="" loading="lazy" decoding="async"><span class="pcard-name"></span><span class="pcard-mark">On the sphere</span>';
+            face.addEventListener('click', () => item.querySelector(':scope > [class*="-StyledListItemTopBar"] > button').click());
+            item.appendChild(face);
+          }
+          if (face.getAttribute('aria-label') !== `${file}: open its settings`) face.setAttribute('aria-label', `${file}: open its settings`);
+          const name = face.querySelector('.pcard-name');
+          if (name.textContent !== file) name.textContent = file;
+          const src = thumbs[`${slug()}/${file.split('/').pop()}`] || '';
+          const img = face.querySelector('img');
+          if (img.getAttribute('src') !== src) { if (src) img.src = src; else img.removeAttribute('src'); }
+          face.classList.toggle('no-thumb', !src);
+          // the back: plain words on Decap's buttons
+          const [first, ...rest] = bar.querySelectorAll(':scope > button');
+          const del = rest[rest.length - 1];
+          if (first) first.setAttribute('aria-label', 'Done');
+          if (del) del.setAttribute('aria-label', 'Delete this photo');
+          for (const b of item.querySelectorAll('[class*="-FileWidgetButton"]'))
+            if (/^Choose different image$/.test(b.textContent)) b.textContent = 'Replace photo';
+        }
+      }
+    };
+    // one pass per frame, however many changes Decap makes
+    let queued = false;
+    const soon = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
+    // Decap opens and closes a photo by swapping class names, so watch those too (but not the ones set here)
+    new MutationObserver(ms => { if (ms.some(m => m.type === 'childList' || !m.target.classList.contains('pcard'))) soon(); })
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    addEventListener('hashchange', soon);
   })();
   </script>
 </body>
