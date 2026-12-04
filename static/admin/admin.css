@@ -104,15 +104,16 @@ p{color:var(--color-muted)}
 [class*="-GridCard-"],[class*="-GridCard "]{flex:none!important;height:auto!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important}
 [class*="-GridCardLink"]{display:flex!important;flex-direction:column-reverse;gap:var(--space-sm);height:auto!important;background:transparent!important;color:var(--color-ink)!important;text-decoration:none}
 [class*="-GridCardLink"]:hover{background:transparent!important}
-[class*="-GridCard"] [class*="-StyledImage"]{height:auto!important;aspect-ratio:4/5;border-radius:var(--radius-frame)!important;background-color:var(--color-paper-3)!important;transition:transform var(--dur-short) var(--ease-out)}
-[class*="-GridCardLink"]:hover [class*="-StyledImage"]{transform:translateY(-3px)}
+[class*="-GridCard"] .album-thumb{display:block;width:100%;object-fit:cover}
+[class*="-GridCard"] :is([class*="-StyledImage"],.album-thumb){height:auto!important;aspect-ratio:4/5;border-radius:var(--radius-frame)!important;background-color:var(--color-paper-3)!important;transition:transform var(--dur-short) var(--ease-out)}
+[class*="-GridCardLink"]:hover :is([class*="-StyledImage"],.album-thumb){transform:translateY(-3px)}
 [class*="-CardBody"]{height:auto!important;padding:0!important;margin:0!important;background:transparent!important;color:var(--color-ink)!important}
 [class*="-CardBody"]::after{content:none!important;display:none!important;box-shadow:none!important}
 [class*="-CardHeading"]{margin:0!important;font-size:var(--text-md)!important;font-weight:500!important;line-height:1.3!important;color:var(--color-ink)!important}
 [class*="-GridCardLink"]:hover [class*="-CardHeading"]{color:var(--color-accent)!important}
 /* Decap draws the cover only after it has looked the file up, a moment after the card. Until then (and for an
    album with no cover) an empty 4:5 frame holds its place, so nothing in the grid moves as the covers arrive */
-[class*="-GridCardLink"]:not(:has([class*="-StyledImage"]))::after{content:"";display:block;aspect-ratio:4/5;border-radius:var(--radius-frame);background:var(--color-paper-3)}
+[class*="-GridCardLink"]:not(:has([class*="-StyledImage"],.album-thumb))::after{content:"";display:block;aspect-ratio:4/5;border-radius:var(--radius-frame);background:var(--color-paper-3)}
 @media(max-width:1100px){[class*="-CardsGrid"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){[class*="-CardsGrid"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-lg) var(--space-md)}}
 
@@ -224,7 +225,7 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opac
 .pcard-face.no-thumb .pcard-name{display:grid;place-items:center;height:100%;padding:var(--space-sm);font-size:var(--text-sm);color:var(--color-muted);overflow-wrap:anywhere}
 .pcard-mark{display:none;position:absolute;left:var(--space-xs);bottom:var(--space-xs);padding:var(--space-2xs) var(--space-xs);
   border-radius:var(--radius-pill);background:var(--color-paper-2);color:var(--color-ink);font-size:var(--text-xs);line-height:1.2}
-.pcard.on-sphere .pcard-mark{display:block}
+.pcard.on-sphere .pcard-mark,.pcard.is-cover .pcard-mark{display:inline-flex;align-items:center;gap:var(--space-2xs)}
 /* the front: only the drag handle, in the corner, when the pointer is over the card */
 .photo-cards .pcard>[class*="-StyledListItemTopBar"]{display:flex!important;position:absolute;z-index:2;gap:var(--space-xs);align-items:center}
 .photo-cards .pcard:not([data-open="true"])>[class*="-StyledListItemTopBar"]{top:var(--space-xs);right:var(--space-xs)}
@@ -245,7 +246,7 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opac
 .photo-cards .pcard[data-open="true"]>[class*="-StyledListItemTopBar"]>button:last-child{color:var(--color-error)!important;border-color:var(--color-error)!important}
 .photo-cards .pcard[data-open="true"]>[class*="-StyledListItemTopBar"]>button:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 .photo-cards .pcard>div:not([class*="-StyledListItemTopBar"]):not([class*="-NestedObjectLabel"]){position:absolute;inset:0;overflow:auto;padding:var(--space-sm) var(--space-sm) 56px!important}
-.photo-cards .pcard>div:not([class*="-StyledListItemTopBar"]):not([class*="-NestedObjectLabel"])>div{display:flex;flex-direction:column;justify-content:center;gap:var(--space-md);min-height:100%}
+.photo-cards .pcard>div:not([class*="-StyledListItemTopBar"]):not([class*="-NestedObjectLabel"])>div{display:flex;flex-direction:column;justify-content:center;gap:var(--space-sm);min-height:100%}
 .pcard [class*="-ControlContainer"]{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
 .pcard [class*="-ControlHint"],.pcard [class*="-ImageWrapper"],.pcard [class*="-FileWidgetButtonRemove"],
 .pcard [class*="-ControlContainer"]:has([class*="-FileWidgetButton"])>[class*="-ControlTopbar"],
@@ -254,19 +255,30 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opac
 .pcard [class*="-FileWidgetButton"]{white-space:nowrap}
 .pcard [class*="-ControlContainer"] span>div:has(>[class*="-ImageWrapper"]){padding:0}
 .pcard [class*="-ControlContainer"]:has([role=switch]){display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm)}
-.pcard [class*="-ControlContainer"]:has([role=switch]) [class*="-FieldLabel"]{padding:0!important;font-size:var(--text-sm)!important}
+.pcard [class*="-ControlContainer"]:has([role=switch]) [class*="-FieldLabel"]{padding:0!important;font-size:var(--text-sm)!important;white-space:nowrap}
 /* dragging: Decap slides the other photos sideways as if in one row, which scatters a grid; keep them still and lift the one being moved */
 .photo-cards .pcard[style*="transition"]{transform:none!important}
 .photo-cards .pcard[style*="translate3d"]:not([style*="transition"]){z-index:5;border-color:var(--color-accent)!important}
-.pcard [class*="-ToggleHandle"]{box-shadow:0 0 0 1px var(--color-rule-2)!important}
 .pcard [class*="-ControlContainer"]:has([role=switch])>div:not([class*="-ControlTopbar"]){padding:0!important}
+/* the cover: always on the sphere, so its sphere switch is locked */
+.pcard.is-cover [class*="-ControlContainer"]:has([id^="sphere-field"]){position:relative;opacity:.6}
+.pcard.is-cover [id^="sphere-field"]{pointer-events:none}
+.pcard.is-cover [class*="-ControlContainer"]:has([id^="sphere-field"])::after{content:"";position:absolute;right:48px;top:50%;transform:translateY(-50%);width:14px;height:14px;background:var(--color-ink);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7H5zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7H5zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.pcard-mark svg{flex:none}
+/* an older separate cover image, shown first until a photo is made the cover */
+.pcard-legacy{position:relative;aspect-ratio:4/5;min-width:0;border:1px dashed var(--color-rule-2);border-radius:var(--radius-frame);overflow:hidden;background:var(--color-paper-3);color:var(--color-ink)}
+.pcard-legacy img{display:block;width:100%;height:100%;object-fit:cover;opacity:.55}
+.pcard-legacy .pcard-mark{display:inline-flex;align-items:center;gap:var(--space-2xs);top:var(--space-xs);bottom:auto}
+.pcard-legacy p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:var(--space-xs);background:var(--color-paper-2);font-size:var(--text-xs);line-height:1.35;color:var(--color-ink)}
 .pcard.turn{animation:pcard-turn var(--dur-short) var(--ease-out)}
 @keyframes pcard-turn{from{transform:rotateY(-90deg)}to{transform:none}}
 
 /* on / off switch */
 [class*="-ToggleBackground"]{background:var(--color-rule-2)!important}
 [class*="-ToggleContainer"][aria-checked="true"] [class*="-ToggleBackground"]{background:var(--color-accent)!important}
-[class*="-ToggleHandle"]{background:var(--color-paper-2)!important;box-shadow:none!important}
+[class*="-ToggleHandle"]{background:var(--color-paper-2)!important;box-shadow:0 0 0 1px var(--color-rule-2)!important}
 
 /* ---------- menus, dialogs, media library ---------- */
 [class*="-DropdownList"],[class*="-AvatarDropdownButton"]+*{background:var(--color-paper-2)!important}
@@ -280,6 +292,52 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opac
 [class*="-CardGridContainer"] [class*="-Card"][class*="elected"]{border-color:var(--color-accent)!important;box-shadow:0 0 0 1px var(--color-accent)!important}
 [class*="-CardGridContainer"] p{color:var(--color-ink)!important}
 [class*="-CardImageWrapper"],[class*="-CardImage"]{background-color:var(--color-paper-3)!important;background-image:none!important}
+/* the chosen photo: Decap only tints its border, which the style above hides; give it a clear ring and a tick */
+[class*="-CardGridContainer"] [class*="-Card"][data-selected="true"]{border-color:var(--color-accent)!important;box-shadow:0 0 0 2px var(--color-accent)!important;position:relative}
+[class*="-CardGridContainer"] [class*="-Card"][data-selected="true"]::before{content:"";position:absolute;z-index:1;top:var(--space-xs);right:var(--space-xs);width:24px;height:24px;border-radius:var(--radius-pill);
+  background:var(--color-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/14px no-repeat}
+[class*="-CardGridContainer"] [class*="-Card"]:focus-visible{outline:2px solid var(--color-focus)!important;outline-offset:2px}
+/* photos uploaded since this tab opened */
+[class*="-CardGridContainer"] [class*="-Card"][data-new="true"]{position:relative}
+[class*="-CardGridContainer"] [class*="-Card"][data-new="true"]::after{content:"New";position:absolute;z-index:1;top:var(--space-xs);left:var(--space-xs);padding:var(--space-2xs) var(--space-xs);
+  border-radius:var(--radius-pill);background:var(--color-ink);color:var(--color-on-ink);font-size:var(--text-xs);line-height:1.2}
+/* folders */
+.media-folders{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-xs);margin:0;padding:0}
+.media-folders button{padding:var(--space-2xs) var(--space-sm);border:1px solid var(--color-rule-2);border-radius:var(--radius-pill);background:transparent;color:var(--color-ink);font:inherit;font-size:var(--text-sm);cursor:pointer;transition:border-color var(--dur-micro) var(--ease-out),background-color var(--dur-micro) var(--ease-out)}
+.media-folders button span{color:var(--color-muted)}
+.media-folders button:hover{border-color:var(--color-ink)}
+.media-folders button:active{transform:translateY(1px)}
+.media-folders button:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.media-folders button[aria-pressed="true"]{background:var(--color-hover);border-color:var(--color-ink);color:var(--color-ink)}
+.media-folders button[aria-pressed="true"] span{color:inherit}
+[class*="-CardGridContainer"].has-folder{position:relative}
+[class*="-CardGridContainer"].has-folder>:not(.folder-grid){visibility:hidden}
+.folder-grid{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start;gap:var(--space-md);padding:var(--space-xs)}
+.folder-tile{position:relative;display:flex;flex-direction:column;gap:var(--space-xs);min-width:0;padding:var(--space-xs);border:1px solid var(--color-rule);border-radius:var(--radius-frame);background:transparent;color:var(--color-ink);font:inherit;text-align:center;cursor:pointer;transition:border-color var(--dur-micro) var(--ease-out)}
+.folder-tile:hover{border-color:var(--color-rule-2)}
+.folder-tile:active{transform:translateY(1px)}
+.folder-tile:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.folder-img{display:block;aspect-ratio:1;background:var(--color-paper-3);border-radius:2px;overflow:hidden}
+.folder-img img{display:block;width:100%;height:100%;object-fit:cover}
+.folder-name{font-size:var(--text-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-tile[aria-pressed="true"]{border-color:var(--color-accent);box-shadow:0 0 0 2px var(--color-accent)}
+.folder-tile[aria-pressed="true"]::before{content:"";position:absolute;z-index:1;top:var(--space-sm);right:var(--space-sm);width:24px;height:24px;border-radius:var(--radius-pill);
+  background:var(--color-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/14px no-repeat}
+.folder-tile[data-new="true"]::after{content:"New";position:absolute;z-index:1;top:var(--space-sm);left:var(--space-sm);padding:var(--space-2xs) var(--space-xs);border-radius:var(--radius-pill);background:var(--color-ink);color:var(--color-on-ink);font-size:var(--text-xs);line-height:1.2}
+.folder-empty{grid-column:1/-1;margin:var(--space-lg) 0;color:var(--color-muted);font-size:var(--text-sm)}
+/* "Add photos": choose several, then add them as cards */
+.add-photos-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);padding:var(--space-sm) var(--space-md);border-bottom:1px solid var(--color-rule);color:var(--color-ink)}
+.add-photos-bar p{margin:0;font-size:var(--text-sm);color:var(--color-muted)}
+.add-photos-bar button{flex:none;padding:var(--space-xs) var(--space-md);border:0;border-radius:var(--radius-pill);background:var(--color-ink);color:var(--color-on-ink);font:inherit;font-size:var(--text-sm);cursor:pointer}
+.add-photos-bar button:disabled{background:var(--color-paper-3);color:var(--color-muted);cursor:not-allowed}
+.add-photos-bar button:not(:disabled):hover{background:var(--color-accent)}
+.add-photos-bar button:not(:disabled):active{transform:translateY(1px)}
+.add-photos-bar button:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+html.adding-photos [class*="-InsertButton"]{display:none!important}
+/* Albums list: hidden albums */
+.album-hidden :is([class*="-StyledImage"],.album-thumb){opacity:.4}
+.album-hidden h2{color:var(--color-muted)!important}
+
 
 /* notifications */
 .Toastify__toast{background:var(--color-paper-2)!important;color:var(--color-ink)!important;border:1px solid var(--color-rule-2);box-shadow:none!important}
@@ -321,5 +379,5 @@ html.embed [class*="-ControlPaneContainer"]{overflow:visible!important;height:au
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}
-  [class*="-GridCardLink"]:hover [class*="-StyledImage"]{transform:none}
+  [class*="-GridCardLink"]:hover :is([class*="-StyledImage"],.album-thumb){transform:none}
 }

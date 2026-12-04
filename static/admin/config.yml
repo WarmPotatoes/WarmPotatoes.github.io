@@ -49,7 +49,7 @@ collections:
     slug: '{{title}}'
     preview_path: 'albums/{{dirname}}/'   # the "View live" button opens the album's page
     identifier_field: title
-    summary: '{{order}}. {{title}}, {{fields.year}}'   # fields.year: a bare {{year}} means the year of a date field, which albums don't have
+    summary: "{{order}}. {{title}}, {{fields.year}}{{fields.hidden | ternary(' (hidden)', '')}}"   # fields.year: a bare {{year}} means the year of a date field, which albums don't have
     sortable_fields: ['order', 'title', 'year']
     editor:
       preview: false
@@ -62,22 +62,18 @@ collections:
         value_type: int
         default: 0
         hint: 'Albums are shown from the lowest number up, on the sphere and in the previous / next links. New albums start at 0, so they come first.'
-      - label: Cover
-        name: cover
-        widget: image
-        required: false
-        hint: 'Shown on the sphere and when the site is shared. Leave empty to use the first photo.'
       - label: Photos
         name: photos
         widget: list
         required: false
         collapsed: true
         minimize_collapsed: false
-        summary: "{{fields.image}}{{fields.sphere | ternary(' (on the sphere)', '')}}"
+        summary: "{{fields.image}}{{fields.cover | ternary(' (cover)', '')}}{{fields.sphere | ternary(' (on the sphere)', '')}}"
         label_singular: photo
         hint: 'Drag to reorder. If you leave this list empty, every image in the album folder is shown in file-name order.'
         fields:
           - { label: Photo, name: image, widget: image }
+          - { label: Album cover, name: cover, widget: boolean, default: false, required: false, hint: 'The photo shown for this album on the sphere and when the site is shared. Only one photo can be the cover, and it is always on the sphere.' }
           - { label: On the sphere, name: sphere, widget: boolean, default: false, required: false, hint: 'Show this photo on the home page sphere, next to the album cover. Photos marked "(on the sphere)" in the list are on it. Changes show on the site a minute or two after Publish.' }
       - label: Notes heading
         name: notes_heading
@@ -95,6 +91,7 @@ collections:
         widget: boolean
         default: false
         required: false
+        hint: 'A hidden album has no page on the site and none of its photos, cover included, are on the sphere. It stays here, marked "hidden" in the album list. Changes show on the site a minute or two after Publish.'
       - label: Grid layout
         name: layout
         widget: object

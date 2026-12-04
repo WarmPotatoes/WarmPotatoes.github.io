@@ -84,17 +84,46 @@
     new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
   })();
 
+  // Decap's own data store, for the few things its buttons can't do: several photos at once, the cover tile
+  const decapStore = () => {
+    const root = document.getElementById('nc-root');
+    const key = root && Object.keys(root).find(k => k.startsWith('__reactContainer$'));
+    const stack = key ? [root[key]] : [];
+    for (let n = 0; stack.length && n < 5000; n++) {
+      const f = stack.pop();
+      if (!f) continue;
+      const st = f.memoizedProps && f.memoizedProps.store;
+      if (st && st.getState && st.dispatch) return st;
+      if (f.sibling) stack.push(f.sibling);
+      if (f.child) stack.push(f.child);
+    }
+    return null;
+  };
+  // a React prop of the component that drew this element (Decap doesn't put it in the page)
+  const reactProp = (el, name) => {
+    const key = Object.keys(el).find(k => k.startsWith('__reactFiber$'));
+    for (let f = key && el[key], i = 0; f && i < 8; f = f.return, i++)
+      if (f.memoizedProps && name in f.memoizedProps) return f.memoizedProps[name];
+    return undefined;
+  };
+
   // Album photos as a grid of cards: the card shows the photo; clicking it turns it over to its settings
-  // (on the sphere, replace, delete). Decap draws the list; this adds the picture side and the turning.
+  // (album cover, on the sphere, replace, delete). Decap draws the list; this adds the picture side and the turning.
   (() => {
     let thumbs = {};
     fetch('thumbs.json').then(r => (r.ok ? r.json() : {})).then(t => { thumbs = t; soon(); }).catch(() => {});
-    const SUFFIX = ' (on the sphere)';
+    const SUFFIXES = [' (on the sphere)', ' (cover)'];
+    const LOCK = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7H5zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2z"/></svg>';
     const slug = () => (location.hash.match(/^#\/collections\/albums\/entries\/([^/?]+)/) || [])[1];
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const on = sw => !!sw && sw.getAttribute('aria-checked') === 'true';
+    let fixing = 0;   // just changed here: give React a moment before checking again
     const update = () => {
       for (const list of document.querySelectorAll('[id^="photos-field"]')) {
         if (!list.classList.contains('photo-cards')) list.classList.add('photo-cards');
+        const add = list.querySelector('[class*="-AddButton"]');
+        if (add) for (const t of add.childNodes) if (t.nodeType === 3 && t.nodeValue === 'Add photo') t.nodeValue = 'Add photos';
+        const cards = [];
         for (const item of list.querySelectorAll(':scope [class*="-ListItem"]')) {
           if (item.parentElement.closest('[class*="-ListItem"]')) continue;
           const bar = item.querySelector(':scope > [class*="-StyledListItemTopBar"]');
@@ -110,42 +139,388 @@
             }
             item.dataset.open = String(open);
           }
-          const text = label.textContent;
-          const file = text.endsWith(SUFFIX) ? text.slice(0, -SUFFIX.length) : text;
-          item.classList.toggle('on-sphere', text.endsWith(SUFFIX));
+          const coverSw = fields && fields.querySelector('[id^="cover-field"]');
+          const sphereSw = fields && fields.querySelector('[id^="sphere-field"]');
+          let file = label.textContent;
+          for (let again = true; again;) { again = false; for (const x of SUFFIXES) if (file.endsWith(x)) { file = file.slice(0, -x.length); again = true; } }
+          const isCover = coverSw ? on(coverSw) : label.textContent.includes(' (cover)');
+          const onSphere = sphereSw ? on(sphereSw) : label.textContent.endsWith(' (on the sphere)');
+          cards.push({ item, coverSw, sphereSw, isCover });
+          item.classList.toggle('is-cover', isCover);
+          item.classList.toggle('on-sphere', onSphere || isCover);
           let face = item.querySelector(':scope > .pcard-face');
           if (!face) {
             face = document.createElement('button');
             face.type = 'button';
             face.className = 'pcard-face';
-            face.innerHTML = '<img alt="" loading="lazy" decoding="async"><span class="pcard-name"></span><span class="pcard-mark">On the sphere</span>';
+            face.innerHTML = '<img alt="" decoding="async"><span class="pcard-name"></span><span class="pcard-mark"></span>';
             face.addEventListener('click', () => item.querySelector(':scope > [class*="-StyledListItemTopBar"] > button').click());
+            face.querySelector('img').addEventListener('error', () => face.classList.add('no-thumb'));
             item.appendChild(face);
           }
-          if (face.getAttribute('aria-label') !== `${file}: open its settings`) face.setAttribute('aria-label', `${file}: open its settings`);
+          const what = isCover ? 'album cover' : onSphere ? 'on the sphere' : '';
+          const aria = `${file}${what ? ', ' + what : ''}: open its settings`;
+          if (face.getAttribute('aria-label') !== aria) face.setAttribute('aria-label', aria);
           const name = face.querySelector('.pcard-name');
           if (name.textContent !== file) name.textContent = file;
-          const src = thumbs[`${slug()}/${file.split('/').pop()}`] || '';
+          const mark = face.querySelector('.pcard-mark');
+          const markHTML = isCover ? LOCK + 'Cover' : 'On the sphere';
+          if (mark.innerHTML !== markHTML) mark.innerHTML = markHTML;
+          // the site's small copy when there is one; otherwise the image Decap already loaded (a photo just uploaded)
+          const own = fields && fields.querySelector('[class*="-ImageWrapper"] img');
+          const src = thumbs[`${slug()}/${file.split('/').pop()}`] || (own && own.getAttribute('src') ? own.src : '');
           const img = face.querySelector('img');
-          if (img.getAttribute('src') !== src) { if (src) img.src = src; else img.removeAttribute('src'); }
-          face.classList.toggle('no-thumb', !src);
+          if (img.getAttribute('src') !== src) {
+            face.classList.toggle('no-thumb', !src);
+            if (src) img.src = src; else img.removeAttribute('src');
+          }
           // the back: plain words on Decap's buttons
           const [first, ...rest] = bar.querySelectorAll(':scope > button');
           const del = rest[rest.length - 1];
-          if (first) first.setAttribute('aria-label', 'Done');
-          if (del) del.setAttribute('aria-label', 'Delete this photo');
+          if (first && first.getAttribute('aria-label') !== 'Done') first.setAttribute('aria-label', 'Done');
+          if (del && del.getAttribute('aria-label') !== 'Delete this photo') del.setAttribute('aria-label', 'Delete this photo');
           for (const b of item.querySelectorAll('[class*="-FileWidgetButton"]'))
             if (/^Choose different image$/.test(b.textContent)) b.textContent = 'Replace photo';
         }
+        // one cover per album, and the cover is always on the sphere (changed in Decap's data, as if switched by hand)
+        const covers = cards.filter(c => c.isCover);
+        const keep = covers.length > 1 ? (covers.find(c => c.item.dataset.cover !== 'true') || covers[0]) : covers[0];   // the one just switched on
+        const fix = covers.length > 1 || (keep && keep.sphereSw && !on(keep.sphereSw));
+        const store = fix && !(fixing > performance.now()) && decapStore();
+        if (store) {
+          const value = store.getState().entryDraft.getIn(['entry', 'data', 'photos']);
+          const at = cards.indexOf(keep);
+          if (value && value.size === cards.length) {
+            fixing = performance.now() + 400;
+            const next = value.map((p, i) => (i === at ? p.set('cover', true).set('sphere', true) : p.get('cover') ? p.set('cover', false) : p));
+            const field = store.getState().collections.get(store.getState().entryDraft.getIn(['entry', 'collection'])).get('fields').find(f => f.get('name') === 'photos');
+            store.dispatch({ type: 'DRAFT_CHANGE_FIELD', payload: { field, value: next, metadata: {}, entries: [] } });
+          }
+        }
+        for (const c of cards) c.item.dataset.cover = String(c.isCover);
+        legacyCover(list, cards);
       }
+    };
+    // an album still using a separate cover image (from before covers were picked among the photos) shows it
+    // as the first tile, until a photo is made the cover
+    const legacyCover = (list, cards) => {
+      const grid = cards.length ? cards[0].item.parentElement : null;
+      let tile = list.querySelector('.pcard-legacy');
+      const store = decapStore();
+      const old = store && store.getState().entryDraft.getIn(['entry', 'data', 'cover']);
+      const src = typeof old === 'string' && old && thumbs[`${slug()}/${old.split('/').pop()}`];
+      if (!grid || !src || cards.some(c => c.isCover)) { if (tile) tile.remove(); return; }
+      if (!tile) {
+        tile = document.createElement('div');
+        tile.className = 'pcard-legacy';
+        tile.innerHTML = `<img alt=""><span class="pcard-mark">${LOCK}Cover</span><p>The current cover. Open a photo and switch on Album cover to replace it.</p>`;
+      }
+      const img = tile.querySelector('img');
+      if (img.getAttribute('src') !== src) img.src = src;
+      if (tile.parentElement !== grid || grid.firstChild !== tile) grid.prepend(tile);
     };
     // one pass per frame, however many changes Decap makes
     let queued = false;
     const soon = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
-    // Decap opens and closes a photo by swapping class names, so watch those too (but not the ones set here)
+    // Decap turns cards and switches by changing class names and attributes, so watch those too (but not the ones set here)
     new MutationObserver(ms => { if (ms.some(m => m.type === 'childList' || !m.target.classList.contains('pcard'))) soon(); })
-      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-checked', 'src'] });
     addEventListener('hashchange', soon);
+  })();
+
+  // "Add photos": pick or upload several photos in the media library, then one card is made for each
+  (() => {
+    const ID = 'photo-cards-add';
+    let picking = null;   // { picked: Set of file names }
+    let passing = false;  // our own clicks on Decap's add button go through
+    const html = document.documentElement;
+    const nameOf = card => { const p = card.querySelector('p'); return p ? p.textContent.trim() : ''; };
+    const modal = () => document.querySelector('[class*="-StyledModal"]');
+    const mediaCards = () => [...document.querySelectorAll('[class*="-CardGridContainer"] [class*="-Card"]')].filter(c => !c.matches('[class*="-CardGridContainer"] [class*="-Card"] *'));
+    const until = (test, ms = 4000) => new Promise(res => {
+      const t0 = performance.now();
+      const tick = () => (test() || performance.now() - t0 > ms ? res(test()) : requestAnimationFrame(tick));
+      tick();
+    });
+
+    // photos uploaded since this browser tab opened, per album, so they are easy to find again
+    const SESSION = 'photos-uploaded-this-session';
+    const readNew = () => { try { return new Set(JSON.parse(sessionStorage.getItem(SESSION) || '[]')); } catch { return new Set(); } };
+    const fresh = readNew();
+    const where = () => (location.hash.match(/^#\/collections\/albums\/entries\/([^/?]+)/) || [, 'media'])[1];
+    let watched = null;
+    const watchUploads = () => {
+      const store = decapStore();
+      if (!store || watched === store) return;
+      watched = store;
+      let was = false, before = new Set();
+      store.subscribe(() => {
+        const now = !!store.getState().mediaLibrary.get('isPersisting');
+        if (now && !was) before = new Set(mediaCards().map(nameOf));
+        if (!now && was) until(() => mediaCards().some(c => !before.has(nameOf(c))), 3000).then(() => {
+          for (const c of mediaCards()) { const n = nameOf(c); if (!before.has(n)) fresh.add(where() + '/' + n); }
+          try { sessionStorage.setItem(SESSION, JSON.stringify([...fresh])); } catch {}
+          soonMark();
+        });
+        was = now;
+      });
+    };
+    // the photos already on a card in this album
+    const inAlbum = () => {
+      const store = decapStore();
+      const list = store && store.getState().entryDraft.getIn(['entry', 'data', 'photos']);
+      return new Set(list ? list.toJS().map(p => String((p && p.image) || '').split('/').pop()) : []);
+    };
+    const FILTERS = [['all', 'All photos'], ['unused', 'Not on a card yet'], ['new', 'Uploaded this session']];
+
+    // Decap's photo grid and what it knows: every photo (it only draws the ones in view), which is chosen, the click
+    const gridProps = m => {
+      const g = m.querySelector('[class*="-CardGridContainer"]');
+      if (!g) return {};
+      return { mediaItems: reactProp(g, 'mediaItems'), isSelectedFile: reactProp(g, 'isSelectedFile'), onAssetClick: reactProp(g, 'onAssetClick'),
+        displayURLs: reactProp(g, 'displayURLs'), loadDisplayURL: reactProp(g, 'loadDisplayURL'), grid: g };
+    };
+    // a folder other than "All photos": a plain grid of just those photos, drawn here over Decap's
+    let thumbs = {};
+    fetch('thumbs.json').then(r => (r.ok ? r.json() : {})).then(t => { thumbs = t; }).catch(() => {});
+    const folderGrid = (m, used, album) => {
+      const k = m.dataset.folder || 'all';
+      const props = gridProps(m);
+      if (!props.grid) return;
+      let box = props.grid.querySelector(':scope > .folder-grid');
+      if (k === 'all' || !props.mediaItems) { if (box) box.remove(); props.grid.classList.remove('has-folder'); return; }
+      props.grid.classList.add('has-folder');
+      if (!box) { box = document.createElement('div'); box.className = 'folder-grid'; props.grid.appendChild(box); }
+      const items = props.mediaItems.filter(it => (k === 'unused' ? !used.has(it.name) : fresh.has(where() + '/' + it.name) || !!it.draft));
+      const sig = items.map(it => it.id + (picking ? picking.picked.has(it.name) : props.isSelectedFile && props.isSelectedFile(it))).join('|');
+      if (box.dataset.sig === sig) return;
+      box.dataset.sig = sig;
+      box.textContent = '';
+      if (!items.length) {
+        const p = document.createElement('p');
+        p.className = 'folder-empty';
+        p.textContent = k === 'new' ? 'Nothing uploaded since this tab was opened.' : 'Every photo here is already on a card.';
+        box.appendChild(p);
+      }
+      for (const it of items) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'folder-tile';
+        const sel = picking ? picking.picked.has(it.name) : !!(props.isSelectedFile && props.isSelectedFile(it));
+        b.setAttribute('aria-pressed', String(sel));
+        const url = thumbs[`${where()}/${it.name}`] || (props.displayURLs && props.displayURLs.getIn && props.displayURLs.getIn([it.id, 'url'])) || (typeof it.url === 'string' ? it.url : '');
+        if (!url && props.loadDisplayURL) try { props.loadDisplayURL(it); } catch {}
+        b.innerHTML = '<span class="folder-img"></span><span class="folder-name"></span>';
+        if (url) { const img = document.createElement('img'); img.alt = ''; img.src = url; b.firstChild.appendChild(img); }
+        b.querySelector('.folder-name').textContent = it.name;
+        if (fresh.has(where() + '/' + it.name) || it.draft) b.dataset.new = 'true';
+        b.addEventListener('click', () => {
+          if (picking) { if (picking.picked.has(it.name)) picking.picked.delete(it.name); else picking.picked.add(it.name); }
+          else if (props.onAssetClick) props.onAssetClick(it);
+          box.dataset.sig = '';
+          soonMark();
+        });
+        box.appendChild(b);
+      }
+    };
+
+    // which photo is chosen: Decap marks it only by a border colour it computes, so read its own flag
+    const mark = () => {
+      const m = modal();
+      if (!m) { if (picking) stop(); return; }
+      watchUploads();
+      const album = where() !== 'media';
+      const used = album ? inAlbum() : new Set();
+      for (const c of mediaCards()) {
+        const n = nameOf(c);
+        const sel = picking ? picking.picked.has(n) : !!reactProp(c, 'isSelected');
+        if (c.dataset.selected !== String(sel)) c.dataset.selected = String(sel);
+        if (c.getAttribute('aria-pressed') !== String(sel)) { c.setAttribute('aria-pressed', String(sel)); c.setAttribute('role', 'button'); }
+        // Decap marks a photo uploaded into an album that isn't published yet as a draft
+        if (c.querySelector('[data-testid="draft-text"]') && !fresh.has(where() + '/' + n)) {
+          fresh.add(where() + '/' + n);
+          try { sessionStorage.setItem(SESSION, JSON.stringify([...fresh])); } catch {}
+        }
+        const isNew = fresh.has(where() + '/' + n);
+        if (c.dataset.new !== String(isNew)) c.dataset.new = String(isNew);
+        if (c.dataset.used !== String(used.has(n))) c.dataset.used = String(used.has(n));
+      }
+      // folders: all of this album's photos, the ones not on a card yet, the ones uploaded this session
+      let tabs = m.querySelector('.media-folders');
+      if (!tabs) {
+        tabs = document.createElement('div');
+        tabs.className = 'media-folders';
+        tabs.setAttribute('role', 'group');
+        tabs.setAttribute('aria-label', 'Show');
+        for (const [k, t] of FILTERS) {
+          if (k === 'unused' && !album) continue;
+          const b = document.createElement('button');
+          b.type = 'button'; b.dataset.folder = k;
+          b.innerHTML = `${t} <span></span>`;
+          b.addEventListener('click', () => { m.dataset.folder = k; soonMark(); });
+          tabs.appendChild(b);
+        }
+        m.dataset.folder = m.dataset.folder || 'all';
+      }
+      // just under the library's title, search and buttons
+      const top = m.querySelector('[class*="-LibraryTop"]');
+      if (top && tabs.parentElement !== top) top.appendChild(tabs);
+      else if (!top && !tabs.parentElement) m.appendChild(tabs);
+      const items = gridProps(m).mediaItems || [];
+      const isNewItem = it => fresh.has(where() + '/' + it.name) || !!it.draft;
+      const counts = { all: items.length, unused: items.filter(it => !used.has(it.name)).length, new: items.filter(isNewItem).length };
+      for (const b of tabs.querySelectorAll('button')) {
+        const k = b.dataset.folder, pressed = String(m.dataset.folder === k);
+        if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed);
+        const span = b.querySelector('span');
+        if (span.textContent !== String(counts[k])) span.textContent = String(counts[k]);
+      }
+      folderGrid(m, used, album);
+      if (!picking) return;
+      let bar = m.querySelector('.add-photos-bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'add-photos-bar';
+        bar.innerHTML = '<p>Click photos to choose them, or upload new ones (several at once is fine).</p><button type="button"></button>';
+        bar.querySelector('button').addEventListener('click', finish);
+      }
+      const libTop = m.querySelector('[class*="-LibraryTop"]');
+      if (libTop && bar.parentElement !== libTop) libTop.prepend(bar);
+      const n = picking.picked.size;
+      const b = bar.querySelector('button');
+      const text = n ? `Add ${n} photo${n === 1 ? '' : 's'}` : 'Add photos';
+      if (b.textContent !== text) b.textContent = text;
+      b.disabled = !n;
+      const input = m.querySelector('input[type=file]');
+      if (input && !input.multiple) input.multiple = true;
+    };
+    let mq = false;
+    const soonMark = () => { if (!mq) { mq = true; requestAnimationFrame(() => { mq = false; mark(); }); } };
+    new MutationObserver(() => { if (modal() || picking) soonMark(); })
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+    const stop = () => {
+      picking = null;
+      html.classList.remove('adding-photos');
+      const bar = document.querySelector('.add-photos-bar');
+      if (bar) bar.remove();
+    };
+
+    document.addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('.photo-cards [class*="-AddButton"]');
+      if (t && !passing) {
+        const store = decapStore();
+        if (!store) return;   // fall back to Decap's own one-at-a-time add
+        e.preventDefault(); e.stopImmediatePropagation();
+        const st = store.getState();
+        const coll = st.collections.get(st.entryDraft.getIn(['entry', 'collection']));
+        const photos = coll.get('fields').find(f => f.get('name') === 'photos');
+        const image = photos.get('fields').find(f => f.get('name') === 'image');
+        picking = { picked: new Set(), store, photos, list: t.closest('.photo-cards') };
+        html.classList.add('adding-photos');
+        store.dispatch({ type: 'MEDIA_LIBRARY_OPEN', payload: { controlID: ID, forImage: true, privateUpload: false, field: image, value: '' } });
+        soonMark();
+        return;
+      }
+      if (!picking) return;
+      // while picking, a click on a photo adds it to (or takes it out of) the choice instead of Decap's single choice
+      const card = e.target.nodeType === 1 && mediaCards().find(c => c.contains(e.target));
+      if (card) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        const n = nameOf(card);
+        if (picking.picked.has(n)) picking.picked.delete(n); else picking.picked.add(n);
+        soonMark();
+      }
+    }, true);
+    document.addEventListener('keydown', e => {
+      if (!picking || (e.key !== 'Enter' && e.key !== ' ')) return;
+      const card = e.target.nodeType === 1 && mediaCards().find(c => c === e.target);
+      if (card) { e.preventDefault(); card.click(); }
+    }, true);
+
+    // several files chosen for upload: Decap uploads one per change, so hand them over one at a time
+    document.addEventListener('change', async e => {
+      const input = e.target;
+      if (!picking || !input.matches || !input.matches('input[type=file]') || input.dataset.relay) return;
+      const files = [...input.files];
+      if (!files.length) return;
+      e.stopImmediatePropagation();
+      for (const f of files) {
+        const before = new Set(mediaCards().map(nameOf));
+        const dt = new DataTransfer(); dt.items.add(f);
+        input.files = dt.files;
+        input.dataset.relay = '1';
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        delete input.dataset.relay;
+        // the next file goes once this one shows in the library (or a minute has passed)
+        await until(() => mediaCards().some(c => !before.has(nameOf(c))), 60000);
+        if (!picking) return;
+        for (const c of mediaCards()) { const n = nameOf(c); if (!before.has(n)) picking.picked.add(n); }
+        soonMark();
+      }
+    }, true);
+
+    const finish = async () => {
+      if (!picking || !picking.picked.size) return;
+      const { picked, store, photos, list } = picking;
+      const names = [...picked];
+      stop();
+      store.dispatch({ type: 'MEDIA_LIBRARY_CLOSE' });
+      const count = () => list.querySelectorAll('.pcard').length;
+      const add = list.querySelector('[class*="-AddButton"]');
+      const start = (store.getState().entryDraft.getIn(['entry', 'data', 'photos']) || { size: 0 }).size;
+      passing = true;
+      try {
+        for (let i = 0; i < names.length; i++) {
+          const want = start + i + 1;
+          add.click();
+          await until(() => (store.getState().entryDraft.getIn(['entry', 'data', 'photos']) || { size: 0 }).size >= want);
+        }
+      } finally { passing = false; }
+      let value = store.getState().entryDraft.getIn(['entry', 'data', 'photos']);
+      // the value Decap itself would write: just the file name for photos kept in the album folder
+      const st = store.getState();
+      const coll = st.collections.get(st.entryDraft.getIn(['entry', 'collection']));
+      const cfg = st.config && st.config.toJS ? st.config.toJS() : st.config || {};
+      const pf = coll.has('public_folder') ? coll.get('public_folder') : cfg.public_folder;
+      const pub = n => (pf ? `${String(pf).replace(/\/$/, '')}/${n}` : n);
+      names.forEach((n, i) => { value = value.setIn([start + i, 'image'], pub(n)); });
+      store.dispatch({ type: 'DRAFT_CHANGE_FIELD', payload: { field: photos, value, metadata: {}, entries: [] } });
+      // new cards arrive turned over; show their photos
+      await until(() => count() >= start + names.length);
+      const openNew = () => [...list.querySelectorAll('.pcard')].slice(start).filter(c => c.dataset.open === 'true');
+      for (let tries = 0; tries < 10; tries++) {
+        await new Promise(r => setTimeout(r, 100));
+        for (const c of openNew()) { const b = c.querySelector(':scope > [class*="-StyledListItemTopBar"] > button'); if (b) b.click(); }
+        if (!openNew().length) break;
+      }
+    };
+    // closing the library by any other way ends picking
+    new MutationObserver(() => { if (picking && !modal()) stop(); }).observe(document.body, { childList: true, subtree: true });
+  })();
+
+  // Albums list: each album's cover (the site's small copy), and a hidden album dimmed and marked "(hidden)"
+  (() => {
+    let thumbs = {};
+    fetch('thumbs.json').then(r => (r.ok ? r.json() : {})).then(t => { thumbs = t; run(); }).catch(() => {});
+    const run = () => {
+      for (const card of document.querySelectorAll('[class*="-GridCard"], [class*="-ListCard"]')) {
+        const h = card.querySelector('h2');
+        const hidden = !!h && / \(hidden\)$/.test(h.textContent);
+        if (card.classList.contains('album-hidden') !== hidden) card.classList.toggle('album-hidden', hidden);
+      }
+      for (const link of document.querySelectorAll('[class*="-GridCardLink"]')) {
+        const slug = ((link.getAttribute('href') || '').match(/\/collections\/albums\/entries\/([^/?]+)/) || [])[1];
+        const src = slug && thumbs[`cover:${slug}`];
+        let img = link.querySelector(':scope > .album-thumb');
+        if (!src) { if (img) img.remove(); continue; }
+        if (!img) { img = document.createElement('img'); img.className = 'album-thumb'; img.alt = ''; img.decoding = 'async'; link.appendChild(img); }
+        if (img.getAttribute('src') !== src) img.src = src;
+      }
+    };
+    let q = false;
+    new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(() => { q = false; run(); }); } })
+      .observe(document.body, { childList: true, subtree: true });
   })();
   </script>
 </body>
