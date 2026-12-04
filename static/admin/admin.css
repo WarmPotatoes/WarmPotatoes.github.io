@@ -275,7 +275,12 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opac
 /* ---------- menus, dialogs, media library ---------- */
 [class*="-DropdownList"],[class*="-AvatarDropdownButton"]+*{background:var(--color-paper-2)!important}
 [class*="-DropdownList"] *{color:var(--color-ink)!important}
-[class*="-DropdownList"] [role=menuitem]:hover,[class*="-DropdownList"] [role=menuitem]:focus{background:var(--color-hover)!important}
+[class*="-DropdownList"]{min-width:100%;width:max-content!important;overflow:hidden}
+[class*="-DropdownList"] [role=menuitem]{display:flex!important;align-items:center;justify-content:space-between;gap:var(--space-xs);background:transparent!important;border-color:var(--color-rule)!important;white-space:nowrap}
+[class*="-DropdownList"] [role=menuitem]:not(:has([class*="-MenuItemIconContainer"]))::after{content:"";flex:none;width:32px}
+[class*="-DropdownList"] [class*="-MenuItemIconContainer"]{flex:none;width:32px;display:grid;place-items:center}
+[class*="-DropdownList"] [role=menuitem]:is(:hover,:focus,:active){background:var(--color-hover)!important}
+[class*="-DropdownList"] [role=menuitem]:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
 .ReactModal__Overlay,.ReactModalPortal>div{background:var(--color-scrim)!important}
 [class*="-LibraryTitle"],[class*="-LibraryTop"],[class*="-StyledModal"] h1,[class*="-EmptyMessageContainer"]{color:var(--color-ink)!important}
 [class*="-LibraryTitle"]{font-weight:800!important;letter-spacing:-.02em!important}
