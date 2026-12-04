@@ -116,7 +116,7 @@ input::placeholder,textarea::placeholder{color:var(--mute)!important;opacity:.8}
 [class*="-AvatarPlaceholderIcon"]{background:var(--tile)!important}
 
 /* widget boxes carry no component name of their own: style them by position instead */
-[class*="-ControlContainer"]>:is(div,input,textarea,select):not([class*="-FieldLabel"]):not([class*="-ControlHint"]),
+[class*="-ControlContainer"]>:is(div,input,textarea,select):not([class*="-FieldLabel"]):not([class*="-ControlHint"]):not([class*="-ControlTopbar"]),
 [class*="-ListItem"]>div{background-color:var(--field)!important;color:var(--ink)!important;border-color:var(--rule2)!important;box-shadow:none!important}
 [class*="-ControlContainer"]:focus-within>:is(div,input,textarea,select):not([class*="-FieldLabel"]){border-color:var(--ink)!important}
 [class*="-FieldLabel"]::before,[class*="-FieldLabel"]::after{display:none!important}
@@ -138,3 +138,14 @@ input::placeholder,textarea::placeholder{color:var(--mute)!important;opacity:.8}
 [class*="-CardGridContainer"] [class*="-Card"][class*="elected"]{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)!important}
 [class*="-CardGridContainer"] p{color:var(--ink)!important}
 .ReactModalPortal [class*="-ButtonsContainer"] button:not([class*="-DeleteButton"]){background:transparent!important;color:var(--ink)!important;border:1px solid var(--rule2)!important;border-radius:999px!important;box-shadow:none!important}
+[class*="-ControlTopbar"]{background:transparent!important}
+
+/* phones: Decap's editor is fixed at 800 px wide, which pushes fields off screen; let it fit */
+@media(max-width:820px){
+  [class*="-EditorContainer"],[class*="-ToolbarContainer"]{min-width:0!important;width:100%!important}
+  [class*="-ControlPaneContainer"],[class*="-PreviewPaneContainer"],[class*="-NoPreviewContainer"]{width:100%!important;max-width:100%!important}
+  [class*="-ToolbarSectionBackLink"]{padding:0 10px!important;min-width:0}
+  [class*="-ToolbarSectionBackLink"] [class*="-BackCollection"]{font-size:13px!important}
+  [class*="-ToolbarSectionMain"]{padding:0 8px!important;min-width:0}
+  [class*="-ToolbarSectionMeta"]{display:none!important}
+}

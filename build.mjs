@@ -33,6 +33,16 @@ try { sharp = (await import('sharp')).default; } catch {
 }
 
 const read = f => fs.readFileSync(f, 'utf8');
+// web-safe file name for a published copy: "IMG 2041.JPG" becomes "img-2041.jpg", so it works in URLs and srcset
+const webName = f => path.basename(f).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+(?=\.)/g, '') || 'photo';
+const taken = new Map();   // published path -> source file, so two names that clean up the same never overwrite each other
+function webPath(dir, src) {
+  let rel = `${dir}/${webName(src)}`, n = 2;
+  while (taken.has(rel) && taken.get(rel) !== src) rel = `${dir}/${webName(src).replace(/(\.[^.]+)?$/, `-${n++}$1`)}`;
+  taken.set(rel, src);
+  return rel;
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const json = v => JSON.stringify(v).replace(/</g, '\\u003c');   // safe inside <script>
 const fill = (tpl, vars) => tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
@@ -119,7 +129,11 @@ function recipe(slug, L = {}) {
 // ---------- read content ----------
 const site = JSON.parse(read(path.join(ROOT, 'content', 'site.json')));
 const name = site.name || 'Alexei Chachkov';
-const siteUrl = (site.site_url || '').replace(/\/+$/, '');
+const repo = process.env.SITE_REPO || process.env.GITHUB_REPOSITORY || 'OWNER/REPO';
+// without a site address in the settings, use the GitHub Pages address of this repository
+const pagesUrl = (() => { const [o, r] = repo.toLowerCase().split('/');
+  return o === 'owner' ? '' : r === `${o}.github.io` ? `https://${o}.github.io` : `https://${o}.github.io/${r}`; })();
+const siteUrl = (site.site_url || pagesUrl).replace(/\/+$/, '');
 
 const albums = [];
 for (const slug of fs.readdirSync(ALBUMS).sort()) {
@@ -136,12 +150,17 @@ for (const slug of fs.readdirSync(ALBUMS).sort()) {
   for (const p of list) {
     const f = path.join(dir, path.basename(p.image));
     if (!fs.existsSync(f)) { console.warn(`! ${slug}: missing photo ${p.image}`); continue; }
-    photos.push({ ...(await webPhoto(f, `photos/${slug}/${path.basename(p.image)}`)), alt: p.alt || '' });
+    // one unreadable photo (an iPhone HEIC, a half-finished upload) must not stop the whole site from updating
+    try { photos.push({ ...(await webPhoto(f, webPath(`photos/${slug}`, f))), alt: p.alt || '' }); }
+    catch (e) { console.warn(`! ${slug}: could not read ${p.image}, left out (${e.message.split('\n')[0]}). Upload it as a JPEG or PNG.`); }
   }
   if (!photos.length) { console.warn(`! ${slug}: no photos yet, left out`); continue; }
   const coverFile = a.cover && path.join(dir, path.basename(a.cover));
-  const cover = coverFile && fs.existsSync(coverFile)
-    ? await webPhoto(coverFile, `photos/${slug}/_cover-${path.basename(a.cover)}`) : photos[0];
+  let cover = photos[0];
+  if (coverFile && fs.existsSync(coverFile)) {
+    try { cover = await webPhoto(coverFile, webPath(`photos/${slug}`, '_cover-' + path.basename(a.cover))); }
+    catch (e) { console.warn(`! ${slug}: could not read cover ${a.cover}, using the first photo instead`); }
+  }
   albums.push({ slug, title: a.title || slug, year: String(a.year ?? ''), order: num(a.order, 0),
     notes: (a.notes || '').trim(), notesHeading: a.notes_heading || 'Notes', photos, cover, recipe: recipe(slug, a.layout) });
 }
@@ -220,7 +239,6 @@ fs.writeFileSync(path.join(OUT, 'contact', 'index.html'), fill(read(path.join(RO
 
 // static files, then the CMS config with this repository filled in
 fs.cpSync(path.join(ROOT, 'static'), OUT, { recursive: true });
-const repo = process.env.SITE_REPO || process.env.GITHUB_REPOSITORY || 'OWNER/REPO';
 const cfg = fill(read(path.join(ROOT, 'static', 'admin', 'config.yml')), {
   REPO: repo, BRANCH: process.env.SITE_BRANCH || 'main',
   OAUTH_URL: (process.env.DECAP_OAUTH_URL || 'https://YOUR-WORKER.workers.dev').replace(/\/+$/, ''),
