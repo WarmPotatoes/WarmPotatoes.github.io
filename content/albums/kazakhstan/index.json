@@ -18,7 +18,8 @@
       "image": "kazakhstan-04.jpg"
     },
     {
-      "image": "kazakhstan-05.jpg"
+      "image": "kazakhstan-05.jpg",
+      "sphere": true
     },
     {
       "image": "kazakhstan-06.jpg"
@@ -42,7 +43,8 @@
       "image": "kazakhstan-12.jpg"
     },
     {
-      "image": "kazakhstan-13.jpg"
+      "image": "kazakhstan-13.jpg",
+      "sphere": true
     },
     {
       "image": "kazakhstan-14.jpg"
@@ -69,7 +71,8 @@
       "image": "kazakhstan-21.jpg"
     },
     {
-      "image": "kazakhstan-22.jpg"
+      "image": "kazakhstan-22.jpg",
+      "sphere": true
     },
     {
       "image": "kazakhstan-23.jpg"
@@ -93,7 +96,8 @@
       "image": "kazakhstan-29.jpg"
     },
     {
-      "image": "kazakhstan-30.jpg"
+      "image": "kazakhstan-30.jpg",
+      "sphere": true
     },
     {
       "image": "kazakhstan-31.jpg"
@@ -120,7 +124,8 @@
       "image": "kazakhstan-38.jpg"
     },
     {
-      "image": "kazakhstan-39.jpg"
+      "image": "kazakhstan-39.jpg",
+      "sphere": true
     },
     {
       "image": "kazakhstan-40.jpg"
@@ -144,7 +149,8 @@
       "image": "kazakhstan-46.jpg"
     },
     {
-      "image": "kazakhstan-47.jpg"
+      "image": "kazakhstan-47.jpg",
+      "sphere": true
     },
     {
       "image": "kazakhstan-48.jpg"

@@ -9,37 +9,43 @@
       "image": "cinestill-01.jpg"
     },
     {
-      "image": "cinestill-02.jpg"
+      "image": "cinestill-02.jpg",
+      "sphere": true
     },
     {
       "image": "cinestill-03.jpg"
     },
     {
-      "image": "cinestill-04.jpg"
+      "image": "cinestill-04.jpg",
+      "sphere": true
     },
     {
       "image": "cinestill-05.jpg"
     },
     {
-      "image": "cinestill-06.jpg"
+      "image": "cinestill-06.jpg",
+      "sphere": true
     },
     {
       "image": "cinestill-07.jpg"
     },
     {
-      "image": "cinestill-08.jpg"
+      "image": "cinestill-08.jpg",
+      "sphere": true
     },
     {
       "image": "cinestill-09.jpg"
     },
     {
-      "image": "cinestill-10.jpg"
+      "image": "cinestill-10.jpg",
+      "sphere": true
     },
     {
       "image": "cinestill-11.jpg"
     },
     {
-      "image": "cinestill-12.jpg"
+      "image": "cinestill-12.jpg",
+      "sphere": true
     }
   ],
   "layout": {

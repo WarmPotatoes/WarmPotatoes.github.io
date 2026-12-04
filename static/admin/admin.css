@@ -253,21 +253,3 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opac
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}
   [class*="-GridCardLink"]:hover [class*="-StyledImage"]{transform:none}
 }
-
-/* ---------- Site settings on the Contents page ---------- */
-/* the settings form sits under the albums, in a frame; Site settings leaves the collection list */
-[class*="-SidebarNavList"] a[href$="/collections/settings"]{display:none!important}
-.site-settings{max-width:1180px;margin-top:var(--space-xl);padding-top:var(--space-lg);border-top:1px solid var(--color-rule)}
-.site-settings h2{margin:0;font-weight:800;font-size:var(--text-2xl);line-height:1.1;letter-spacing:-.03em}
-.site-settings p{margin:var(--space-xs) 0 0;max-width:62ch;color:var(--color-muted);font-size:var(--text-md)}
-.site-settings iframe{display:block;width:100%;height:80vh;margin-top:var(--space-md);border:0;background:transparent;color-scheme:normal}
-/* inside the frame: no top bar, no back link, no account menu; the form grows to its full height */
-html.embed body::before{display:none}
-html.embed,html.embed body{background:transparent!important}
-html.embed [class*="-ToolbarSectionBackLink"],html.embed [class*="-ToolbarSectionMeta"]{display:none!important}
-html.embed [class*="-ToolbarContainer"]{position:static!important;background:transparent!important;border-bottom:1px solid var(--color-rule)!important;min-width:0!important}
-html.embed [class*="-ToolbarSectionMain"]{padding:0!important}
-html.embed [class*="-EditorContainer"]{position:static!important;height:auto!important;min-width:0!important;padding:0!important;margin:0!important}
-html.embed [class*="-Editor-"],html.embed [class*="-Editor "]{height:auto!important}
-html.embed [class*="-ControlPaneContainer"]{overflow:visible!important;height:auto!important;max-width:none!important;padding:0!important}
-

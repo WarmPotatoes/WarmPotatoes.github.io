@@ -6,37 +6,43 @@
   "cover": "cover.jpg",
   "photos": [
     {
-      "image": "gas-station-01.jpg"
+      "image": "gas-station-01.jpg",
+      "sphere": true
     },
     {
       "image": "gas-station-02.jpg"
     },
     {
-      "image": "gas-station-03.jpg"
+      "image": "gas-station-03.jpg",
+      "sphere": true
     },
     {
       "image": "gas-station-04.jpg"
     },
     {
-      "image": "gas-station-05.jpg"
+      "image": "gas-station-05.jpg",
+      "sphere": true
     },
     {
       "image": "gas-station-06.jpg"
     },
     {
-      "image": "gas-station-07.jpg"
+      "image": "gas-station-07.jpg",
+      "sphere": true
     },
     {
       "image": "gas-station-08.jpg"
     },
     {
-      "image": "gas-station-09.jpg"
+      "image": "gas-station-09.jpg",
+      "sphere": true
     },
     {
       "image": "gas-station-10.jpg"
     },
     {
-      "image": "gas-station-11.jpg"
+      "image": "gas-station-11.jpg",
+      "sphere": true
     }
   ],
   "layout": {

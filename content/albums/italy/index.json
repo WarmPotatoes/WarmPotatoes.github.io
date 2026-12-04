@@ -12,7 +12,8 @@
       "image": "italy-02.jpg"
     },
     {
-      "image": "italy-03.jpg"
+      "image": "italy-03.jpg",
+      "sphere": true
     },
     {
       "image": "italy-04.jpg"
@@ -27,7 +28,8 @@
       "image": "italy-07.jpg"
     },
     {
-      "image": "italy-08.jpg"
+      "image": "italy-08.jpg",
+      "sphere": true
     },
     {
       "image": "italy-09.jpg"
@@ -39,7 +41,8 @@
       "image": "italy-11.jpg"
     },
     {
-      "image": "italy-12.jpg"
+      "image": "italy-12.jpg",
+      "sphere": true
     },
     {
       "image": "italy-13.jpg"
@@ -54,7 +57,8 @@
       "image": "italy-16.jpg"
     },
     {
-      "image": "italy-17.jpg"
+      "image": "italy-17.jpg",
+      "sphere": true
     },
     {
       "image": "italy-18.jpg"
@@ -69,7 +73,8 @@
       "image": "italy-21.jpg"
     },
     {
-      "image": "italy-22.jpg"
+      "image": "italy-22.jpg",
+      "sphere": true
     },
     {
       "image": "italy-23.jpg"
@@ -81,7 +86,8 @@
       "image": "italy-25.jpg"
     },
     {
-      "image": "italy-26.jpg"
+      "image": "italy-26.jpg",
+      "sphere": true
     },
     {
       "image": "italy-27.jpg"

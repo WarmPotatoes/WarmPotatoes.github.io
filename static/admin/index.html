@@ -37,52 +37,18 @@
     }).observe(document.body, { childList: true, subtree: true });
   })();
 
-  // Site settings lives on the Contents page, under the albums: the settings form is embedded there
-  // (Decap can only show one form per page, so it is a second copy of the editor in a frame, sized to fit).
+  // Site settings is a single file, so its tab opens the form straight away instead of a list with one card in it
   (() => {
-    const FORM = '#/collections/settings/entries/site';
-    if (new URLSearchParams(location.search).has('embed')) {
-      // inside the frame: only the form and its Publish button
-      document.documentElement.classList.add('embed');
-      if (!location.hash.startsWith(FORM)) location.replace(FORM);
-      const fit = () => {
-        const pane = document.querySelector('[class*="-ControlPaneContainer"]');
-        const bar = document.querySelector('[class*="-ToolbarContainer"]');
-        if (pane && bar) parent.postMessage({ settingsHeight: bar.offsetHeight + pane.scrollHeight + 24 }, location.origin);
-      };
-      new MutationObserver(fit).observe(document.body, { childList: true, subtree: true, attributes: true });
-      addEventListener('resize', fit);
-      return;
-    }
-    // the old Site settings list now opens the Contents page at the settings
-    const toContents = () => {
-      if (/^#\/collections\/settings(\/.*)?$/.test(location.hash)) location.replace('#/collections/albums?settings');
-    };
-    addEventListener('hashchange', toContents);
-    toContents();
-    let box = null;
-    const place = () => {
-      const onContents = /^#\/collections\/albums\/?(\?.*)?$/.test(location.hash);
-      const home = document.querySelector('[class*="-CollectionMain"]');
-      if (!onContents || !home) { if (box && box.isConnected) box.remove(); return; }
-      if (!box) {
-        box = document.createElement('section');
-        box.className = 'site-settings';
-        box.id = 'site-settings';
-        box.innerHTML = '<h2>Site settings</h2><p>Name, bio, contact and support links, and how many photos the sphere holds.</p>'
-          + '<iframe title="Site settings" src="./?embed' + FORM + '" loading="eager"></iframe>';
-      }
-      if (box.parentNode !== home || home.lastElementChild !== box) {
-        home.appendChild(box);
-        if (/[?&]settings/.test(location.hash)) box.scrollIntoView({ block: 'start' });
-      }
-    };
-    addEventListener('message', e => {
-      if (e.origin === location.origin && e.data && e.data.settingsHeight && box)
-        box.querySelector('iframe').style.height = Math.ceil(e.data.settingsHeight) + 'px';
-    });
-    addEventListener('hashchange', place);
-    new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
+    const list = /^#\/collections\/settings\/?$/;
+    const form = '#/collections/settings/entries/site';
+    const go = () => { if (list.test(location.hash)) location.replace(form); };
+    addEventListener('hashchange', go);
+    go();
+    // from that form, the back arrow would land on the list again (and bounce back): send it to the albums
+    document.addEventListener('click', e => {
+      const back = e.target.closest && e.target.closest('a[class*="-ToolbarSectionBackLink"]');
+      if (back && location.hash.startsWith(form)) { e.preventDefault(); e.stopPropagation(); location.hash = '#/collections/albums'; }
+    }, true);
   })();
   </script>
 </body>

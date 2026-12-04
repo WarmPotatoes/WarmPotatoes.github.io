@@ -9,7 +9,8 @@
       "image": "thailand-01.jpg"
     },
     {
-      "image": "thailand-02.jpg"
+      "image": "thailand-02.jpg",
+      "sphere": true
     },
     {
       "image": "thailand-03.jpg"
@@ -18,13 +19,15 @@
       "image": "thailand-04.jpg"
     },
     {
-      "image": "thailand-05.jpg"
+      "image": "thailand-05.jpg",
+      "sphere": true
     },
     {
       "image": "thailand-06.jpg"
     },
     {
-      "image": "thailand-07.jpg"
+      "image": "thailand-07.jpg",
+      "sphere": true
     },
     {
       "image": "thailand-08.jpg"
@@ -33,7 +36,8 @@
       "image": "thailand-09.jpg"
     },
     {
-      "image": "thailand-10.jpg"
+      "image": "thailand-10.jpg",
+      "sphere": true
     },
     {
       "image": "thailand-11.jpg"
@@ -42,13 +46,15 @@
       "image": "thailand-12.jpg"
     },
     {
-      "image": "thailand-13.jpg"
+      "image": "thailand-13.jpg",
+      "sphere": true
     },
     {
       "image": "thailand-14.jpg"
     },
     {
-      "image": "thailand-15.jpg"
+      "image": "thailand-15.jpg",
+      "sphere": true
     },
     {
       "image": "thailand-16.jpg"
