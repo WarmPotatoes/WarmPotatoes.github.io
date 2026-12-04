@@ -2,7 +2,6 @@
   "title": "Cars",
   "year": "2023",
   "order": 9,
-  "cover": "cover.jpg",
   "photos": [
     {
       "image": "cars-01.jpg"
@@ -19,7 +18,8 @@
     },
     {
       "image": "cars-05.jpg",
-      "sphere": true
+      "sphere": true,
+      "cover": true
     },
     {
       "image": "cars-06.jpg",

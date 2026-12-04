@@ -3,10 +3,11 @@
   "year": "2024",
   "order": 4,
   "hidden": false,
-  "cover": "cover.jpg",
   "photos": [
     {
-      "image": "cinestill-01.jpg"
+      "image": "cinestill-01.jpg",
+      "cover": true,
+      "sphere": true
     },
     {
       "image": "cinestill-02.jpg",
