@@ -5,11 +5,13 @@
   "photos": [
     {
       "image": "australia-01.jpg",
-      "cover": true,
+      "cover": false,
       "sphere": true
     },
     {
-      "image": "australia-02.jpg"
+      "image": "australia-02.jpg",
+      "cover": false,
+      "sphere": true
     },
     {
       "image": "australia-03.jpg"
