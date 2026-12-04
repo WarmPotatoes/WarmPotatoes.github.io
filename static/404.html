@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Not found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#16130f);--ink:light-dark(#2a221b,#efe6d8);--mute:light-dark(#7a6c5d,#a8998a)}
-body{margin:0;min-height:100vh;display:grid;place-content:center;gap:8px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;text-align:center}
-h1{margin:0;font-size:40px;letter-spacing:-.03em}p{margin:0;color:var(--mute)}a{color:inherit}
+body{margin:0;min-height:100vh;display:grid;place-content:center;gap:10px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;text-align:center}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.09;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){body::before{opacity:.055;mix-blend-mode:screen}}
+h1{margin:0;font-weight:800;font-size:clamp(56px,11vw,120px);line-height:.9;letter-spacing:-.045em}p{margin:0;color:var(--mute)}a{color:var(--ink)}
 </style>
 </head>
 <body>
 <h1>Not here</h1>
-<p>That page has moved or never existed. <a href="/" id="home">See every series</a></p>
-<script>
-// on a project site (name.github.io/repo/) the home page is under the first path segment
-const seg=location.pathname.split('/').filter(Boolean)[0];
-if(location.hostname.endsWith('.github.io')&&seg&&!['albums','photos','admin'].includes(seg))document.getElementById('home').href='/'+seg+'/';
-</script>
+<!-- {{HOME}} is the site's home page address, filled in by build.mjs (this page is served for any missing address, at any depth) -->
+<p>That page has moved or never existed. <a href="{{HOME}}">See every series</a></p>
 </body>
 </html>

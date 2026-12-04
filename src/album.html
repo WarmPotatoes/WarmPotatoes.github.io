@@ -159,6 +159,9 @@ document.getElementById('vclose').onclick=close;
 vimg.onclick=close;
 view.addEventListener('click',e=>{if(e.target===view)close()});
 addEventListener('keydown',e=>{if(view.hidden)return;
+  if(e.key==='Tab'){   // keep keyboard focus inside the open viewer
+    const f=[...view.querySelectorAll('button')],i=f.indexOf(document.activeElement);
+    e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();return}
   if(e.key==='Escape')close();else if(e.key==='ArrowRight')show(cur+1);else if(e.key==='ArrowLeft')show(cur-1)});
 let sx=null;view.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
 view.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1))});
