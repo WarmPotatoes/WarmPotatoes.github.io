@@ -21,7 +21,8 @@
       "image": "korea-05.jpg"
     },
     {
-      "image": "korea-06.jpg"
+      "image": "korea-06.jpg",
+      "sphere": true
     },
     {
       "image": "korea-07.jpg"
@@ -54,7 +55,8 @@
       "image": "korea-16.jpg"
     },
     {
-      "image": "korea-17.jpg"
+      "image": "korea-17.jpg",
+      "sphere": true
     },
     {
       "image": "korea-18.jpg"
@@ -84,7 +86,8 @@
       "image": "korea-26.jpg"
     },
     {
-      "image": "korea-27.jpg"
+      "image": "korea-27.jpg",
+      "sphere": true
     },
     {
       "image": "korea-28.jpg"
@@ -117,7 +120,8 @@
       "image": "korea-37.jpg"
     },
     {
-      "image": "korea-38.jpg"
+      "image": "korea-38.jpg",
+      "sphere": true
     },
     {
       "image": "korea-39.jpg"
@@ -150,7 +154,8 @@
       "image": "korea-48.jpg"
     },
     {
-      "image": "korea-49.jpg"
+      "image": "korea-49.jpg",
+      "sphere": true
     },
     {
       "image": "korea-50.jpg"
@@ -180,7 +185,8 @@
       "image": "korea-58.jpg"
     },
     {
-      "image": "korea-59.jpg"
+      "image": "korea-59.jpg",
+      "sphere": true
     },
     {
       "image": "korea-60.jpg"

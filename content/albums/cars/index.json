@@ -9,7 +9,8 @@
       "image": "cars-01.jpg"
     },
     {
-      "image": "cars-02.jpg"
+      "image": "cars-02.jpg",
+      "sphere": true
     },
     {
       "image": "cars-03.jpg"
@@ -21,7 +22,8 @@
       "image": "cars-05.jpg"
     },
     {
-      "image": "cars-06.jpg"
+      "image": "cars-06.jpg",
+      "sphere": true
     },
     {
       "image": "cars-07.jpg"
@@ -30,7 +32,8 @@
       "image": "cars-08.jpg"
     },
     {
-      "image": "cars-09.jpg"
+      "image": "cars-09.jpg",
+      "sphere": true
     },
     {
       "image": "cars-10.jpg"
@@ -39,7 +42,8 @@
       "image": "cars-11.jpg"
     },
     {
-      "image": "cars-12.jpg"
+      "image": "cars-12.jpg",
+      "sphere": true
     },
     {
       "image": "cars-13.jpg"
@@ -51,7 +55,8 @@
       "image": "cars-15.jpg"
     },
     {
-      "image": "cars-16.jpg"
+      "image": "cars-16.jpg",
+      "sphere": true
     },
     {
       "image": "cars-17.jpg"
@@ -60,7 +65,8 @@
       "image": "cars-18.jpg"
     },
     {
-      "image": "cars-19.jpg"
+      "image": "cars-19.jpg",
+      "sphere": true
     },
     {
       "image": "cars-20.jpg"

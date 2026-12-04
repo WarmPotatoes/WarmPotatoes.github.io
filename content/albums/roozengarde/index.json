@@ -6,22 +6,28 @@
   "cover": "cover.jpg",
   "photos": [
     {
-      "image": "roozengarde-01.jpg"
+      "image": "roozengarde-01.jpg",
+      "sphere": true
     },
     {
-      "image": "roozengarde-02.jpg"
+      "image": "roozengarde-02.jpg",
+      "sphere": true
     },
     {
-      "image": "roozengarde-03.jpg"
+      "image": "roozengarde-03.jpg",
+      "sphere": true
     },
     {
-      "image": "roozengarde-04.jpg"
+      "image": "roozengarde-04.jpg",
+      "sphere": true
     },
     {
-      "image": "roozengarde-05.jpg"
+      "image": "roozengarde-05.jpg",
+      "sphere": true
     },
     {
-      "image": "roozengarde-06.jpg"
+      "image": "roozengarde-06.jpg",
+      "sphere": true
     }
   ],
   "layout": {
