@@ -2,7 +2,6 @@
   "title": "Australia",
   "year": "2025",
   "order": 1,
-  "hidden": false,
   "cover": "cover.jpg",
   "photos": [
     {
@@ -54,7 +53,8 @@
       "image": "australia-16.jpg"
     },
     {
-      "image": "australia-17.jpg"
+      "image": "australia-17.jpg",
+      "sphere": true
     },
     {
       "image": "australia-18.jpg"
@@ -78,6 +78,7 @@
       "image": "australia-24.jpg"
     }
   ],
+  "hidden": false,
   "layout": {
     "seed": 7,
     "title_from": 1,
