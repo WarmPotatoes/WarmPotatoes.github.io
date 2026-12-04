@@ -1,161 +1,237 @@
-/* Decap CMS restyled to match the site: the same off-white ground (near-black at night), umber ink,
+/* Hallmark · shape: app screen · genre: editorial · theme: brand · redesign: restyle
+ * paper: oklch(97% 0.004 91) · accent: oklch(54% 0.115 46) · display: Archivo 800 · body: Archivo 400/500
+ * nav: kept (Decap's top bar and collection list) · signature: the album collection as a contact sheet, covers as 4:5 frames captioned underneath · states: loading, empty, error kept from Decap
+ * axes: off-white/Archivo/clay · posture: settled · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, Decap's markup is fixed, so the layout is recomposed with CSS only and every rule matches Decap's component names */
+
+/* Decap CMS in the site's own system: the same off-white ground (near-black at night), umber ink,
    muted clay accent, film grain and Archivo type as the sphere and album pages.
-   Decap has no theming API for its own interface, so this targets the component names it puts in its
+   Decap has no theming API for its interface, so this matches the component names it puts in its
    class names (for example css-1x2y3z-AppHeader). Checked against decap-cms 3.18.0; if Decap is
    upgraded and something looks off, compare the class names again. */
+
+/* ---------- tokens ---------- */
 :root{
   color-scheme:light;
-  --bg:#f6f5f2;--panel:#fbfaf8;--ink:#2a221b;--mute:#7a6c5d;--acc:#a4572f;--tile:#e4e2dd;
-  --rule:#2a221b1f;--rule2:#2a221b40;--field:#fffefc;--hover:#2a221b0d;--onink:#f6f5f2;
+  --color-paper:#f6f5f2;--color-paper-2:#fbfaf8;--color-paper-3:#e4e2dd;--color-field:#fffefc;
+  --color-ink:#2a221b;--color-muted:#6f6254;--color-rule:#2a221b1f;--color-rule-2:#2a221b40;--color-hover:#2a221b0d;
+  --color-accent:#a4572f;--color-accent-ink:#fffefc;--color-on-ink:#f6f5f2;--color-focus:#a4572f;
+  --color-error:#b4492c;--color-error-ink:#fffefc;--color-scrim:#f6f5f2b8;
+  --font-display:Archivo,ui-sans-serif,system-ui,sans-serif;--font-body:Archivo,ui-sans-serif,system-ui,sans-serif;
+  --text-xs:.75rem;--text-sm:.875rem;--text-md:1rem;--text-lg:1.2rem;--text-xl:1.44rem;--text-2xl:1.728rem;--text-3xl:2.074rem;
+  --space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;
+  --radius-frame:4px;--radius-pill:999px;
+  --ease-out:cubic-bezier(.16,1,.3,1);--dur-micro:120ms;--dur-short:220ms;
   --grain-o:.09;--grain-b:multiply;
 }
 @media(prefers-color-scheme:dark){:root{
   color-scheme:dark;
-  --bg:#16130f;--panel:#1e1a16;--ink:#efe6d8;--mute:#a8998a;--acc:#d68a5f;--tile:#2f2924;
-  --rule:#efe6d81f;--rule2:#efe6d840;--field:#221d18;--hover:#efe6d80f;--onink:#16130f;
+  --color-paper:#16130f;--color-paper-2:#1e1a16;--color-paper-3:#2f2924;--color-field:#1e1a16;
+  --color-ink:#efe6d8;--color-muted:#a8998a;--color-rule:#efe6d81f;--color-rule-2:#efe6d840;--color-hover:#efe6d80f;
+  --color-accent:#d68a5f;--color-accent-ink:#16130f;--color-on-ink:#16130f;--color-focus:#d68a5f;
+  --color-error:#e07a5c;--color-error-ink:#16130f;--color-scrim:#16130fb8;
   --grain-o:.055;--grain-b:screen;
 }}
 
 /* ---------- ground, type, grain ---------- */
-html{background:var(--bg)!important}
-body{background:transparent!important;color:var(--ink)!important}
-body,body *:not(svg):not(path):not(.CodeMirror *){font-family:Archivo,system-ui,sans-serif!important}
+html{background:var(--color-paper)!important;overflow-x:clip}
+body{background:transparent!important;color:var(--color-ink)!important;overflow-x:clip}
+body,body *:not(svg):not(path):not(.CodeMirror *){font-family:var(--font-body)!important}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--grain-o);mix-blend-mode:var(--grain-b);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+::selection{background:color-mix(in srgb,var(--color-accent) 30%,transparent)}
 a{color:inherit}
-h1,h2,h3,[class*="-CollectionTopHeading"],[class*="-SidebarHeading"],[class*="-ListCardTitle"],[class*="-WorkflowTopHeading"]{color:var(--ink)!important;letter-spacing:-.02em}
-[class*="-CollectionTopHeading"]{font-weight:800!important;font-size:34px!important;line-height:1!important;letter-spacing:-.03em!important}
-[class*="-SidebarHeading"]{font-weight:800!important;font-size:22px!important}
-p,[class*="-CollectionTopDescription"],[class*="-ControlHint"],[class*="-NoEntriesMessage"],[class*="-PaginationMessage"]{color:var(--mute)!important}
+h1,h2,h3{color:var(--color-ink)!important;text-wrap:balance}
+html{scrollbar-color:var(--color-rule-2) transparent}
+p{color:var(--color-muted)}
 
-/* ---------- surfaces: no gradients, no drop shadows, one thin rule ---------- */
-[class*="-card-card"],[class*="-StyledModal"],
-[class*="-DropdownList"],[class*="-NoPreviewContainer"],[class*="-WorkflowTop"]{
-  background:var(--panel)!important;color:var(--ink)!important;box-shadow:none!important;border:1px solid var(--rule)!important;border-radius:6px!important}
+/* focus: one clay ring everywhere, there at once */
+:is(button,a,input,textarea,select,summary,[role=button],[role=menuitem],[role=switch],[tabindex]):focus-visible{
+  outline:2px solid var(--color-focus)!important;outline-offset:2px!important;transition:none!important}
+
+/* ---------- surfaces: flat, no gradients, no drop shadows ---------- */
+[class*="-card-card"],[class*="-StyledModal"],[class*="-DropdownList"],[class*="-WorkflowTop"]{
+  background:var(--color-paper-2)!important;color:var(--color-ink)!important;box-shadow:none!important;border:1px solid var(--color-rule)!important;border-radius:var(--radius-frame)!important}
 [class*="-AppMainContainer"],[class*="-CollectionContainer"],[class*="-CollectionMain"],[class*="-EditorContainer"],[class*="-Editor"],
-[class*="-ControlPaneContainer"],[class*="-PreviewPaneContainer"],[class*="-NotFoundContainer"],[class*="-SettingsWrapper"]{background:transparent!important;color:var(--ink)}
-/* the top bar and the editor toolbar sit on the ground with a rule under them */
-[class*="-AppHeader"]:is(header),[class*="-ToolbarContainer"]{background:color-mix(in srgb,var(--bg) 88%,transparent)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:none!important;border-bottom:1px solid var(--rule)!important;color:var(--ink)!important}
-[class*="-ToolbarSectionBackLink"],[class*="-ToolbarSectionMeta"],[class*="-ToolbarSubSection"]{border-color:var(--rule)!important;background:transparent!important}
-[class*="-EditorContainer"]::before,[class*="-ToolbarContainer"]::before,[class*="-ToolbarContainer"]::after{background:none!important;box-shadow:none!important}
-[class*="-BackCollection"]{color:var(--ink)!important}
-[class*="-BackArrow"]{color:var(--ink)!important}
+[class*="-ControlPaneContainer"],[class*="-PreviewPaneContainer"],[class*="-NotFoundContainer"],[class*="-SettingsWrapper"]{background:transparent!important;color:var(--color-ink)}
+[class*="-NoPreviewContainer"]{border:0!important;background:transparent!important}
 
-/* ---------- navigation ---------- */
-[class*="-AppHeaderNavLink"],[class*="-AppHeaderButton"],[class*="-AppHeaderLink"],[class*="-AppHeaderSiteLink"],[class*="-AppHeaderTestRepoIndicator"]{color:var(--mute)!important;font-weight:500!important}
-[class*="-AppHeaderNavLink"] svg,[class*="-AppHeaderButton"] svg{color:inherit!important;fill:currentColor}
-[class*="-AppHeaderNavLink"]:hover,[class*="-AppHeaderSiteLink"]:hover,[class*="-AppHeaderNavLink"][aria-current],[class*="-AppHeaderNavLink"].active{color:var(--ink)!important}
-[class*="-AppHeaderNavLink"][aria-current],[class*="-AppHeaderNavLink"].active{box-shadow:inset 0 -2px 0 var(--acc)}
-[class*="-SidebarNavLink"]{color:var(--mute)!important;border-left-color:transparent!important;background:transparent!important}
-[class*="-SidebarNavLink"]:hover{color:var(--ink)!important;background:var(--hover)!important}
-[class*="-SidebarNavLink"][class*="Active"],[class*="-SidebarNavLink"][aria-current]{color:var(--ink)!important;background:var(--hover)!important;border-left-color:var(--acc)!important;font-weight:500}
-[class*="-SidebarNavLink"] svg{color:inherit!important}
-[class*="-ViewControlsButton"],[class*="-ViewControls"] *{color:var(--mute)!important}
-[class*="-ViewControlsButton"][class*="Active"]{color:var(--ink)!important}
+/* ---------- top bar ---------- */
+[class*="-AppHeader"]:is(header),[class*="-ToolbarContainer"]{background:var(--color-paper)!important;box-shadow:none!important;border-bottom:1px solid var(--color-rule)!important;color:var(--color-ink)!important}
+[class*="-AppHeaderNavLink"],[class*="-AppHeaderButton"],[class*="-AppHeaderLink"],[class*="-AppHeaderSiteLink"],[class*="-AppHeaderTestRepoIndicator"]{
+  color:var(--color-muted)!important;font-weight:500!important;font-size:var(--text-md)!important;transition:color var(--dur-micro) var(--ease-out)!important}
+[class*="-AppHeaderNavLink"]:hover,[class*="-AppHeaderSiteLink"]:hover,[class*="-AppHeaderNavLink"][aria-current],[class*="-AppHeaderNavLink"].active{color:var(--color-ink)!important}
+[class*="-AppHeaderNavLink"][aria-current],[class*="-AppHeaderNavLink"].active{box-shadow:inset 0 -2px 0 var(--color-accent)!important}
+[class*="-AppHeader"] [class*="-IconWrapper"],[class*="-AppHeaderNavLink"] svg,[class*="-AppHeaderButton"] svg{color:inherit!important}
+[class*="-AppHeader"] svg path{fill:currentColor!important}
+[class*="-AvatarDropdownButton"] svg path{fill:var(--color-ink)!important}
+[class*="-AvatarPlaceholderIcon"]{background:var(--color-paper-3)!important}
 
-/* ---------- buttons: ink pills, like the site's round controls ---------- */
-[class*="-CollectionTopNewButton"],[class*="-AppHeaderQuickNewButton"],[class*="-LoginButton"],[class*="-PublishButton"],
-[class*="-AddButton"],[class*="-ToolbarButton"]{
-  background:var(--ink)!important;color:var(--onink)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;font-weight:500!important}
-[class*="-CollectionTopNewButton"]:hover,[class*="-AppHeaderQuickNewButton"]:hover,[class*="-LoginButton"]:hover,[class*="-PublishButton"]:hover,[class*="-AddButton"]:hover{background:var(--acc)!important;color:#fff!important}
+/* ---------- collection list (left) ---------- */
+[class*="-SidebarContainer"]{background:transparent!important;border:0!important;padding:0!important}
+[class*="-SidebarHeading"]{margin:var(--space-2xs) 0 var(--space-sm)!important;padding:0 var(--space-sm)!important;font-size:var(--text-sm)!important;font-weight:500!important;color:var(--color-muted)!important;letter-spacing:0!important}
+[class*="-SidebarContainer"] [class*="-SearchContainer"]{margin:0 0 var(--space-xs)!important}
+[class*="-SidebarNavList"]{margin:var(--space-xs) 0 0!important}
+[class*="-SidebarNavLink"]{color:var(--color-muted)!important;background:transparent!important;border-left:2px solid transparent!important;padding:var(--space-sm)!important;font-size:var(--text-md)!important;transition:color var(--dur-micro) var(--ease-out)!important}
+[class*="-SidebarNavLink"]:hover{color:var(--color-ink)!important;background:var(--color-hover)!important}
+[class*="-SidebarNavLink"].active,[class*="-SidebarNavLink"][aria-current=page]{color:var(--color-ink)!important;border-left-color:var(--color-accent)!important;font-weight:500!important}
+[class*="-SidebarNavLink"] [class*="-IconWrapper"]{display:none!important}
+
+/* ---------- collection heading ---------- */
+[class*="-CollectionContainer"]{max-width:1180px}
+[class*="-CollectionTopContainer"]{background:transparent!important;border:0!important;border-bottom:1px solid var(--color-rule)!important;border-radius:0!important;padding:0 0 var(--space-lg)!important;width:auto!important;max-width:none!important}
+[class*="-CollectionTopRow"]{align-items:flex-end!important}
+[class*="-CollectionTopHeading"]{font-weight:800!important;font-size:var(--text-3xl)!important;line-height:1!important;letter-spacing:-.03em!important;color:var(--color-ink)!important;overflow-wrap:break-word;min-width:0}
+[class*="-CollectionTopDescription"]{color:var(--color-muted)!important;font-size:var(--text-md)!important;line-height:1.5!important;max-width:62ch;margin:var(--space-sm) 0 0!important}
+[class*="-CollectionControlsContainer"]{margin:0!important;max-width:none!important;width:auto!important}
+[class*="-ViewControlsButton"]{color:var(--color-muted)!important}
+[class*="-ViewControlsButton"] svg path{fill:currentColor!important}
+[class*="-ViewControlsButton"]:hover{color:var(--color-ink)!important}
+/* the chosen view (list or grid): Decap marks it only by colour, so this is its class name in 3.18.0 */
+.css-1bbwdvf-ViewControlsButton-button-button{color:var(--color-accent)!important}
+[class*="-NoEntriesMessage"],[class*="-PaginationMessage"]{color:var(--color-muted)!important}
+
+/* list view: plain rows with a hairline between them */
+[class*="-ListCard-"],[class*="-ListCard "]{width:auto!important;margin:0!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--color-rule)!important;border-radius:0!important}
+[class*="-CardsGrid"]>[class*="-ListCard"]:first-child{border-top:1px solid var(--color-rule)!important}
+[class*="-ListCardLink"]{padding:var(--space-md) var(--space-sm)!important;background:transparent!important;color:var(--color-ink)!important;transition:background-color var(--dur-micro) var(--ease-out)!important}
+[class*="-ListCardLink"]:hover{background:var(--color-hover)!important}
+[class*="-ListCardTitle"]{margin:0!important;font-size:var(--text-md)!important;font-weight:500!important;color:var(--color-ink)!important}
+[class*="-CollectionLabel"]{color:var(--color-muted)!important;text-transform:none!important;font-size:var(--text-sm)!important;font-weight:400!important}
+
+/* grid view: the contact sheet. Covers as 4:5 frames, the caption under each */
+[class*="-CardsGrid"]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-xl) var(--space-lg);margin:var(--space-md) 0!important;padding:0!important}
+[class*="-CardsGrid"]:has(>[class*="-ListCard"]){display:block!important;margin-top:0!important}
+[class*="-GridCard-"],[class*="-GridCard "]{flex:none!important;height:auto!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important}
+[class*="-GridCardLink"]{display:flex!important;flex-direction:column-reverse;gap:var(--space-sm);height:auto!important;background:transparent!important;color:var(--color-ink)!important;text-decoration:none}
+[class*="-GridCardLink"]:hover{background:transparent!important}
+[class*="-GridCard"] [class*="-StyledImage"]{height:auto!important;aspect-ratio:4/5;border-radius:var(--radius-frame)!important;background-color:var(--color-paper-3)!important;transition:transform var(--dur-short) var(--ease-out)}
+[class*="-GridCardLink"]:hover [class*="-StyledImage"]{transform:translateY(-3px)}
+[class*="-CardBody"]{height:auto!important;padding:0!important;margin:0!important;background:transparent!important;color:var(--color-ink)!important}
+[class*="-CardBody"]::after{content:none!important;display:none!important;box-shadow:none!important}
+[class*="-CardHeading"]{margin:0!important;font-size:var(--text-md)!important;font-weight:500!important;line-height:1.3!important;color:var(--color-ink)!important}
+[class*="-GridCardLink"]:hover [class*="-CardHeading"]{color:var(--color-accent)!important}
+/* an entry with no picture (Site settings): a full-width row instead of an empty frame */
+[class*="-GridCard"]:not(:has([class*="-StyledImage"])){grid-column:1/-1;border-top:1px solid var(--color-rule)!important;border-bottom:1px solid var(--color-rule)!important}
+[class*="-GridCard"]:not(:has([class*="-StyledImage"])) [class*="-GridCardLink"]{padding:var(--space-md) var(--space-sm)}
+[class*="-GridCard"]:not(:has([class*="-StyledImage"])) [class*="-GridCardLink"]:hover{background:var(--color-hover)!important}
+[class*="-GridCard"]:not(:has([class*="-StyledImage"])) [class*="-CardHeading"]{font-size:var(--text-lg)!important}
+@media(max-width:1100px){[class*="-CardsGrid"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){[class*="-CardsGrid"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-lg) var(--space-md)}}
+
+/* ---------- buttons ---------- */
+/* one primary: ink pill. Everything else: an outline pill */
+[class*="-CollectionTopNewButton"],[class*="-LoginButton"],[class*="-PublishButton"],[class*="-ToolbarButton"]:not([class*="-DeleteButton"]),
+[class*="-ToolbarDropdown"] [class*="-StyledDropdownButton"]:not([class*="-publishedButton"]),.nc-fileUploadButton,[class*="-CloseButton"]{
+  background:var(--color-ink)!important;color:var(--color-on-ink)!important;border:1px solid var(--color-ink)!important;border-radius:var(--radius-pill)!important;box-shadow:none!important;font-weight:500!important;font-size:var(--text-sm)!important;
+  transition:background-color var(--dur-micro) var(--ease-out),border-color var(--dur-micro) var(--ease-out),color var(--dur-micro) var(--ease-out)!important}
+[class*="-CollectionTopNewButton"]{height:40px!important;line-height:38px!important;padding:0 var(--space-lg)!important}
+:is([class*="-CollectionTopNewButton"],[class*="-LoginButton"],[class*="-PublishButton"],[class*="-ToolbarButton"]:not([class*="-DeleteButton"]),.nc-fileUploadButton):hover{background:var(--color-accent)!important;border-color:var(--color-accent)!important;color:var(--color-accent-ink)!important}
+[class*="-AppHeaderQuickNewButton"],[class*="-publishedButton"],[class*="-ControlButton"],[class*="-FileWidgetButton"],[class*="-AddButton"],[class*="-TopBarButton"],
+[class*="-ActionButton"],.ReactModalPortal [class*="-ButtonsContainer"] button:not([class*="-DeleteButton"]){
+  background:transparent!important;color:var(--color-ink)!important;border:1px solid var(--color-rule-2)!important;border-radius:var(--radius-pill)!important;box-shadow:none!important;font-weight:500!important;
+  transition:border-color var(--dur-micro) var(--ease-out),background-color var(--dur-micro) var(--ease-out)!important}
+:is([class*="-AppHeaderQuickNewButton"],[class*="-publishedButton"],[class*="-ControlButton"],[class*="-FileWidgetButton"],[class*="-AddButton"],[class*="-TopBarButton"],[class*="-ActionButton"]:not([disabled])):hover{border-color:var(--color-ink)!important;background:var(--color-hover)!important}
+[class*="-AddButton"]{padding:var(--space-xs) var(--space-md)!important;height:auto!important;line-height:1.2!important;font-size:var(--text-sm)!important}
 [class*="-StyledDropdownButton"]::after{border-top-color:currentColor!important}
-[class*="-ControlButton"],[class*="-FileWidgetButton"],[class*="-ExpandButton"],[class*="-TopBarButton"]{
-  background:transparent!important;color:var(--ink)!important;border:1px solid var(--rule2)!important;border-radius:999px!important;box-shadow:none!important}
-[class*="-ControlButton"]:hover,[class*="-FileWidgetButton"]:hover,[class*="-TopBarButton"]:hover{border-color:var(--ink)!important}
-[class*="-FileWidgetButtonRemove"]{color:var(--acc)!important}
-[class*="-ExpandButton"]{border:0!important}
-[class*="-ExpandButton"] svg,[class*="-TopBar"] svg{color:var(--ink)!important}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
+/* pressed: every pill sinks a pixel */
+:is([class*="-CollectionTopNewButton"],[class*="-LoginButton"],[class*="-PublishButton"],[class*="-ToolbarButton"],[class*="-StyledDropdownButton"],[class*="-ControlButton"],[class*="-FileWidgetButton"],[class*="-AddButton"],[class*="-ActionButton"],[class*="-DeleteButton"],.nc-fileUploadButton):not([disabled]):active{transform:translateY(1px)}
+/* destructive: an error-coloured outline, filled on hover */
+[class*="-DeleteButton"]:not([disabled]),[class*="-FileWidgetButtonRemove"]{background:transparent!important;color:var(--color-error)!important;border:1px solid var(--color-error)!important;border-radius:var(--radius-pill)!important;box-shadow:none!important}
+[class*="-DeleteButton"]:not([disabled]):hover{background:var(--color-error)!important;color:var(--color-error-ink)!important}
+[class*="-ActionButton"][disabled],[class*="-DeleteButton"][disabled]{opacity:.45;cursor:not-allowed!important;background:transparent!important;color:var(--color-muted)!important;border:1px solid var(--color-rule-2)!important;border-radius:var(--radius-pill)!important}
+[class*="-ExpandButton"]{background:transparent!important;border:0!important;box-shadow:none!important}
+[class*="-ExpandButton"] svg,[class*="-TopBar"] svg{color:var(--color-ink)!important}
+[class*="-CloseButton"] svg path{fill:currentColor!important}
 
-/* ---------- form fields ---------- */
-[class*="-FieldLabel"]{background:transparent!important;color:var(--ink)!important;border:0!important;padding:0 0 6px!important;font-weight:500!important;font-size:13px!important;letter-spacing:.04em!important}
-[class*="-ControlContainer"]>input,[class*="-ControlContainer"]>textarea,[class*="-ControlContainer"] input[type=text],[class*="-ControlContainer"] input[type=number],
-[class*="-TextControl"],[class*="-StyledWidget"],[class*="-ObjectControl"],[class*="-ListControl"],[class*="-SearchInput"],[class*="-InputContainer"]>input{
-  background:var(--field)!important;color:var(--ink)!important;border:1px solid var(--rule2)!important;border-radius:6px!important;box-shadow:none!important}
-[class*="-ControlContainer"] input:focus,[class*="-ControlContainer"] textarea:focus,[class*="-SearchInput"]:focus{border-color:var(--ink)!important}
-[class*="-ControlContainer"]>div{border-color:var(--rule2)!important}
-[class*="-ControlContainer"]:focus-within>[class*="-FieldLabel"]{color:var(--acc)!important}
+/* ---------- editor toolbar ---------- */
+[class*="-ToolbarSectionBackLink"],[class*="-ToolbarSectionMeta"],[class*="-ToolbarSubSection"]{border-color:var(--color-rule)!important;background:transparent!important}
+[class*="-ToolbarSectionBackLink"]:hover{background:var(--color-hover)!important}
+[class*="-EditorContainer"]::before,[class*="-ToolbarContainer"]::before,[class*="-ToolbarContainer"]::after{background:none!important;box-shadow:none!important}
+[class*="-BackCollection"],[class*="-BackArrow"]{color:var(--color-ink)!important;font-size:var(--text-sm)!important}
+[class*="-BackStatus"]{text-transform:none!important;letter-spacing:0!important;font-size:var(--text-sm)!important;font-weight:400!important;background:transparent!important;padding:0!important}
+[class*="-BackStatusUnchanged"]{color:var(--color-muted)!important}
+[class*="-BackStatusChanged"]{color:var(--color-accent)!important;font-weight:500!important}
+[class*="-PreviewLink"],[class*="-PreviewButtonContainer"] a{color:var(--color-ink)!important;font-weight:500!important}
+[class*="-PreviewLink"] [class*="-IconWrapper"],[class*="-PreviewButtonContainer"] [class*="-IconWrapper"]{color:inherit!important}
+[class*="-PreviewLink"] svg path,[class*="-PreviewButtonContainer"] svg path{fill:currentColor!important}
+[class*="-PreviewLink"]:hover{color:var(--color-accent)!important}
+
+/* ---------- fields ---------- */
+[class*="-ControlContainer"]{margin-top:var(--space-lg)!important}
+[class*="-FieldLabel"]{background:transparent!important;color:var(--color-ink)!important;border:0!important;padding:0 0 var(--space-xs)!important;
+  font-weight:500!important;font-size:var(--text-md)!important;letter-spacing:0!important;text-transform:none!important;transition:color var(--dur-micro) var(--ease-out)!important}
+[class*="-FieldLabel"] span{color:var(--color-muted)!important;font-weight:400!important}
+[class*="-FieldLabel"]::before,[class*="-FieldLabel"]::after{display:none!important}
+[class*="-ControlContainer"]:focus-within>[class*="-FieldLabel"]{color:var(--color-accent)!important}
+[class*="-ControlHint"]{font-size:var(--text-sm)!important;line-height:1.45!important;color:var(--color-muted)!important;padding-top:var(--space-xs)!important}
+[class*="-ControlHint"] a{color:var(--color-ink)!important}
+[class*="-ControlErrorsList"],[class*="-ControlErrorsList"] *{color:var(--color-error)!important;font-size:var(--text-sm)!important}
+/* the field boxes carry no component name of their own: matched by position */
+[class*="-ControlContainer"]>:is(div,input,textarea,select):not([class*="-FieldLabel"]):not([class*="-ControlHint"]):not([class*="-ControlTopbar"]):not([class*="-ControlErrorsList"]),
+[class*="-TextControl"],[class*="-SearchInput"]{
+  background-color:var(--color-field)!important;color:var(--color-ink)!important;border:1px solid var(--color-rule-2)!important;border-radius:var(--radius-frame)!important;box-shadow:none!important;
+  transition:border-color var(--dur-micro) var(--ease-out)!important}
+[class*="-ControlContainer"]>input,[class*="-ControlContainer"]>textarea{min-height:44px;padding:var(--space-sm) var(--space-md)!important;font-size:var(--text-md)!important;line-height:1.5!important}
+[class*="-ControlContainer"] input,[class*="-ControlContainer"] textarea{color:var(--color-ink)!important;background-color:transparent}
+[class*="-ControlTopbar"]{background:transparent!important}
+[class*="-ControlContainer"] label{color:var(--color-ink)!important}
+input::placeholder,textarea::placeholder{color:var(--color-muted)!important;opacity:1}
 [class*="-SearchContainer"]{background:transparent!important}
-[class*="-SearchContainer"] svg{color:var(--mute)!important}
-input::placeholder,textarea::placeholder{color:var(--mute)!important;opacity:.8}
-/* lists of photos and nested settings */
-[class*="-ListControl"],[class*="-ObjectControl"],[class*="-StyledWidget"]{background:var(--field)!important}
-[class*="-TopBar-"]:not([class*="-TopBarButton"]),[class*="-TopBarContainer"],[class*="-StyledListItemTopBar"],[class*="-NestedObjectLabel"]{background:var(--tile)!important;color:var(--ink)!important;border-color:var(--rule2)!important}
-[class*="-ListItem"],[class*="-StyledListElement"]{background:var(--field)!important;border-color:var(--rule)!important}
-/* background-COLOR only: the grid cards draw their photo as a background image */
-[class*="-ImageWrapper"],[class*="-StyledImage"],[class*="-StyledThumbnailImage"]{background-color:var(--tile)!important;border-radius:4px!important}
+[class*="-SearchContainer"] svg{color:var(--color-muted)!important}
+[class*="-SearchInput"]{min-height:40px}
+
+/* lists of photos, links and the grid settings: one box, rows inside it, no box in a box */
+[class*="-TopBarContainer"]{background:transparent!important;color:var(--color-ink)!important;border-bottom:1px solid var(--color-rule)!important}
+[class*="-ListItem"]>div,[class*="-ListItem"] [class*="-ObjectControl"],[class*="-StyledListItemTopBar"]+div{background-color:transparent!important;border:0!important;box-shadow:none!important}
+[class*="-ListItem"]{border-bottom:1px solid var(--color-rule)!important;background:transparent!important}
+[class*="-ListItem"]:last-child{border-bottom:0!important}
+[class*="-StyledListItemTopBar"]{background:transparent!important;color:var(--color-ink)!important;border:0!important}
+[class*="-NestedObjectLabel"]{background:transparent!important;color:var(--color-muted)!important;border:0!important}
+/* image and file thumbnails */
+[class*="-ImageWrapper"],[class*="-StyledImage"],[class*="-StyledThumbnailImage"]{background-color:var(--color-paper-3)!important;border-radius:var(--radius-frame)!important}
+
 /* on / off switch */
-[class*="-ToggleBackground"]{background:var(--rule2)!important}
-[class*="-ToggleContainer"][aria-checked="true"] [class*="-ToggleBackground"]{background:var(--acc)!important}
-[class*="-ToggleHandle"]{background:var(--panel)!important;box-shadow:none!important}
-/* status badge next to the back link, errors */
-[class*="-BackStatus"]{color:var(--acc)!important}
-[class*="-ControlErrorsList"]{color:#b4492c!important}
+[class*="-ToggleBackground"]{background:var(--color-rule-2)!important}
+[class*="-ToggleContainer"][aria-checked="true"] [class*="-ToggleBackground"]{background:var(--color-accent)!important}
+[class*="-ToggleHandle"]{background:var(--color-paper-2)!important;box-shadow:none!important}
 
-/* ---------- entry cards in grid view, media library ---------- */
-[class*="-ListCard-"]:hover,[class*="-GridCard"]:hover{border-color:var(--ink)!important}
-[class*="-CardImageWrapper"],[class*="-CardImage"]{background-color:var(--tile)!important}
-[class*="-LibraryTop"],[class*="-StyledModal"] h1{color:var(--ink)!important}
-
-
-.ReactModal__Overlay{background:color-mix(in srgb,var(--bg) 70%,transparent)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-[class*="-DropdownList"] *{color:var(--ink)!important}
-[class*="-DropdownList"] [role=menuitem]:hover,[class*="-DropdownList"] [role=menuitem]:focus{background:var(--hover)!important}
+/* ---------- menus, dialogs, media library ---------- */
+[class*="-DropdownList"],[class*="-AvatarDropdownButton"]+*{background:var(--color-paper-2)!important}
+[class*="-DropdownList"] *{color:var(--color-ink)!important}
+[class*="-DropdownList"] [role=menuitem]:hover,[class*="-DropdownList"] [role=menuitem]:focus{background:var(--color-hover)!important}
+.ReactModal__Overlay,.ReactModalPortal>div{background:var(--color-scrim)!important}
+[class*="-LibraryTitle"],[class*="-LibraryTop"],[class*="-StyledModal"] h1,[class*="-EmptyMessageContainer"]{color:var(--color-ink)!important}
+[class*="-LibraryTitle"]{font-weight:800!important;letter-spacing:-.02em!important}
+[class*="-CardGridContainer"] [class*="-Card"]{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:var(--radius-frame)!important}
+[class*="-CardGridContainer"] [class*="-Card"]:hover{border-color:var(--color-rule-2)!important}
+[class*="-CardGridContainer"] [class*="-Card"][class*="elected"]{border-color:var(--color-accent)!important;box-shadow:0 0 0 1px var(--color-accent)!important}
+[class*="-CardGridContainer"] p{color:var(--color-ink)!important}
+[class*="-CardImageWrapper"],[class*="-CardImage"]{background-color:var(--color-paper-3)!important;background-image:none!important}
 
 /* notifications */
-.Toastify__toast{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--rule2);box-shadow:none!important;font-family:Archivo,system-ui,sans-serif!important}
-.Toastify__progress-bar{background:var(--acc)!important}
+.Toastify__toast{background:var(--color-paper-2)!important;color:var(--color-ink)!important;border:1px solid var(--color-rule-2);box-shadow:none!important}
+.Toastify__progress-bar{background:var(--color-accent)!important}
+:root{--toastify-color-progress-light:var(--color-accent);--toastify-color-progress-dark:var(--color-accent)}
 
 /* ---------- sign-in page ---------- */
 [class*="-StyledAuthenticationPage"]{background:transparent!important}
-[class*="-StyledAuthenticationPage"]::before{content:"Portfolio editor";display:block;margin-bottom:28px;font:800 clamp(44px,8vw,96px)/.9 Archivo,system-ui,sans-serif;letter-spacing:-.045em;color:var(--ink);text-align:center}
+[class*="-StyledAuthenticationPage"]::before{content:"Portfolio editor";display:block;margin-bottom:28px;font:800 clamp(44px,8vw,96px)/.9 var(--font-display);letter-spacing:-.045em;color:var(--color-ink);text-align:center;overflow-wrap:break-word;min-width:0}
 [class*="-StyledAuthenticationPage"] [class*="-IconWrapper"]{display:none}
-[class*="-StyledAuthenticationPage"] [class*="-LoginButton"]{padding:12px 26px!important;height:auto!important}
-[class*="-AppHeader"] [class*="-IconWrapper"],[class*="-SidebarNavLink"] [class*="-IconWrapper"]{color:inherit!important}
-[class*="-AppHeader"] svg path,[class*="-SidebarNavLink"] svg path{fill:currentColor!important}
-[class*="-AvatarDropdownButton"] svg path{fill:var(--ink)!important}
-[class*="-AvatarPlaceholderIcon"]{background:var(--tile)!important}
+[class*="-StyledAuthenticationPage"] [class*="-LoginButton"]{padding:var(--space-sm) var(--space-lg)!important;height:auto!important;font-size:var(--text-md)!important}
 
-/* widget boxes carry no component name of their own: style them by position instead */
-[class*="-ControlContainer"]>:is(div,input,textarea,select):not([class*="-FieldLabel"]):not([class*="-ControlHint"]):not([class*="-ControlTopbar"]),
-[class*="-ListItem"]>div{background-color:var(--field)!important;color:var(--ink)!important;border-color:var(--rule2)!important;box-shadow:none!important}
-[class*="-ControlContainer"]:focus-within>:is(div,input,textarea,select):not([class*="-FieldLabel"]){border-color:var(--ink)!important}
-[class*="-FieldLabel"]::before,[class*="-FieldLabel"]::after{display:none!important}
-[class*="-NoPreviewContainer"]{border:0!important;background:transparent!important}
-[class*="-ControlContainer"] label{color:var(--ink)!important}
-
-/* media library */
-.ReactModalPortal>div{background:color-mix(in srgb,var(--bg) 72%,transparent)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-[class*="-LibraryTitle"],[class*="-EmptyMessageContainer"]{color:var(--ink)!important}
-[class*="-CloseButton"]{background:var(--ink)!important;color:var(--onink)!important;box-shadow:none!important}
-[class*="-CloseButton"] svg path{fill:currentColor!important}
-[class*="-ActionButton"],[class*="-DeleteButton"],.nc-fileUploadButton{
-  background:transparent!important;color:var(--ink)!important;border:1px solid var(--rule2)!important;border-radius:999px!important;box-shadow:none!important}
-[class*="-ActionButton"]:not([disabled]):hover,.nc-fileUploadButton:hover{border-color:var(--ink)!important}
-[class*="-ActionButton"][disabled],[class*="-DeleteButton"][disabled]{opacity:.45}
-.nc-fileUploadButton{background:var(--ink)!important;color:var(--onink)!important;border-color:var(--ink)!important}
-[class*="-DeleteButton"]:not([disabled]){color:var(--acc)!important;border-color:var(--acc)!important}
-[class*="-CardGridContainer"] [class*="-Card"]{background:var(--panel)!important;border:1px solid var(--rule)!important;box-shadow:none!important;border-radius:6px!important}
-[class*="-CardGridContainer"] [class*="-Card"][class*="elected"]{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)!important}
-[class*="-CardGridContainer"] p{color:var(--ink)!important}
-.ReactModalPortal [class*="-ButtonsContainer"] button:not([class*="-DeleteButton"]){background:transparent!important;color:var(--ink)!important;border:1px solid var(--rule2)!important;border-radius:999px!important;box-shadow:none!important}
-[class*="-ControlTopbar"]{background:transparent!important}
-
-/* phones: Decap's editor is fixed at 800 px wide, which pushes fields off screen; let it fit */
+/* ---------- phones ---------- */
+/* Decap's editor is fixed at 800 px wide, which pushes fields off screen; let it fit */
 @media(max-width:820px){
   [class*="-EditorContainer"],[class*="-ToolbarContainer"]{min-width:0!important;width:100%!important}
   [class*="-ControlPaneContainer"],[class*="-PreviewPaneContainer"],[class*="-NoPreviewContainer"]{width:100%!important;max-width:100%!important}
-  [class*="-ToolbarSectionBackLink"]{padding:0 10px!important;min-width:0}
-  [class*="-ToolbarSectionBackLink"] [class*="-BackCollection"]{font-size:13px!important}
-  [class*="-ToolbarSectionMain"]{padding:0 8px!important;min-width:0}
+  [class*="-ToolbarSectionBackLink"]{padding:0 var(--space-sm)!important;min-width:0}
+  [class*="-ToolbarSectionMain"]{padding:0 var(--space-xs)!important;min-width:0}
   [class*="-ToolbarSectionMeta"]{display:none!important}
+  [class*="-CollectionTopHeading"]{font-size:var(--text-2xl)!important}
+  [class*="-SidebarContainer"]{margin-bottom:var(--space-md)}
 }
 
-/* entry cards (list and grid view): Decap paints the title area white */
-[class*="-GridCard"],[class*="-GridCardLink"],[class*="-ListCardLink"],[class*="-CardBody"]{background-color:var(--panel)!important;color:var(--ink)!important}
-[class*="-GridCard"]{border:1px solid var(--rule)!important;box-shadow:none!important;border-radius:6px!important;overflow:hidden}
-[class*="-GridCard"]:hover{border-color:var(--ink)!important}
-[class*="-CardHeading"],[class*="-ListCardTitle"]{color:var(--ink)!important;font-weight:500!important}
-[class*="-GridCard"] [class*="-StyledImage"]{border-radius:0!important}
-[class*="-CollectionLabel"]{color:var(--mute)!important}
-[class*="-AvatarDropdownButton"]+*,[class*="-DropdownList"]{background:var(--panel)!important}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}
+  [class*="-GridCardLink"]:hover [class*="-StyledImage"]{transform:none}
+}
