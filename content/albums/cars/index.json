@@ -2,7 +2,6 @@
   "title": "Cars",
   "year": "2023",
   "order": 9,
-  "hidden": false,
   "cover": "cover.jpg",
   "photos": [
     {
@@ -19,11 +18,12 @@
       "image": "cars-04.jpg"
     },
     {
-      "image": "cars-05.jpg"
+      "image": "cars-05.jpg",
+      "sphere": true
     },
     {
       "image": "cars-06.jpg",
-      "sphere": true
+      "sphere": false
     },
     {
       "image": "cars-07.jpg"
@@ -33,7 +33,7 @@
     },
     {
       "image": "cars-09.jpg",
-      "sphere": true
+      "sphere": false
     },
     {
       "image": "cars-10.jpg"
@@ -43,7 +43,7 @@
     },
     {
       "image": "cars-12.jpg",
-      "sphere": true
+      "sphere": false
     },
     {
       "image": "cars-13.jpg"
@@ -56,7 +56,7 @@
     },
     {
       "image": "cars-16.jpg",
-      "sphere": true
+      "sphere": false
     },
     {
       "image": "cars-17.jpg"
@@ -66,12 +66,13 @@
     },
     {
       "image": "cars-19.jpg",
-      "sphere": true
+      "sphere": false
     },
     {
       "image": "cars-20.jpg"
     }
   ],
+  "hidden": false,
   "layout": {
     "seed": 31,
     "title_from": 8,
