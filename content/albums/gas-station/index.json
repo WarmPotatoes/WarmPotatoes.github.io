@@ -3,11 +3,11 @@
   "year": "2024",
   "order": 8,
   "hidden": false,
-  "cover": "cover.jpg",
   "photos": [
     {
       "image": "gas-station-01.jpg",
-      "sphere": true
+      "sphere": true,
+      "cover": true
     },
     {
       "image": "gas-station-02.jpg"

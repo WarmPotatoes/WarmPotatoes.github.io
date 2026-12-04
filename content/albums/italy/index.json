@@ -3,10 +3,11 @@
   "year": "2024",
   "order": 7,
   "hidden": false,
-  "cover": "cover.jpg",
   "photos": [
     {
-      "image": "italy-01.jpg"
+      "image": "italy-01.jpg",
+      "cover": true,
+      "sphere": true
     },
     {
       "image": "italy-02.jpg"

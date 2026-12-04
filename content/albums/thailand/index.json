@@ -3,7 +3,6 @@
   "year": "2023",
   "order": 6,
   "hidden": false,
-  "cover": "cover.jpg",
   "photos": [
     {
       "image": "thailand-01.jpg"
@@ -33,7 +32,9 @@
       "image": "thailand-08.jpg"
     },
     {
-      "image": "thailand-09.jpg"
+      "image": "thailand-09.jpg",
+      "cover": true,
+      "sphere": true
     },
     {
       "image": "thailand-10.jpg",
