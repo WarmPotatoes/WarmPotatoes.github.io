@@ -124,7 +124,7 @@ collections:
         fields:
           - { label: Photographer name, name: name, widget: string }
           - { label: Description, name: description, widget: string, hint: 'Shown by search engines and link previews.' }
-          - { label: Site address, name: site_url, widget: string, required: false, hint: 'For example https://alexei.github.io/portfolio. Used for link-preview images.' }
+          - { label: Site address, name: site_url, widget: string, required: false, hint: 'For example https://warmpotatoes.github.io. Used for link-preview images.' }
           - { label: Contact page bio, name: bio, widget: text, required: false }
           - { label: Email, name: email, widget: string, required: false, hint: 'Shown first on the contact page with a Copy button. Leave empty to hide it.' }
           - label: Links
