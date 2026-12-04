@@ -2,7 +2,6 @@
   "title": "Korea",
   "year": "2024",
   "order": 2,
-  "hidden": false,
   "cover": "cover.jpg",
   "photos": [
     {
@@ -28,7 +27,8 @@
       "image": "korea-07.jpg"
     },
     {
-      "image": "korea-08.jpg"
+      "image": "korea-08.jpg",
+      "sphere": true
     },
     {
       "image": "korea-09.jpg"
@@ -40,7 +40,8 @@
       "image": "korea-11.jpg"
     },
     {
-      "image": "korea-12.jpg"
+      "image": "korea-12.jpg",
+      "sphere": true
     },
     {
       "image": "korea-13.jpg"
@@ -52,7 +53,8 @@
       "image": "korea-15.jpg"
     },
     {
-      "image": "korea-16.jpg"
+      "image": "korea-16.jpg",
+      "sphere": true
     },
     {
       "image": "korea-17.jpg",
@@ -105,7 +107,8 @@
       "image": "korea-32.jpg"
     },
     {
-      "image": "korea-33.jpg"
+      "image": "korea-33.jpg",
+      "sphere": true
     },
     {
       "image": "korea-34.jpg"
@@ -121,10 +124,11 @@
     },
     {
       "image": "korea-38.jpg",
-      "sphere": true
+      "sphere": false
     },
     {
-      "image": "korea-39.jpg"
+      "image": "korea-39.jpg",
+      "sphere": true
     },
     {
       "image": "korea-40.jpg"
@@ -155,7 +159,7 @@
     },
     {
       "image": "korea-49.jpg",
-      "sphere": true
+      "sphere": false
     },
     {
       "image": "korea-50.jpg"
@@ -167,13 +171,15 @@
       "image": "korea-52.jpg"
     },
     {
-      "image": "korea-53.jpg"
+      "image": "korea-53.jpg",
+      "sphere": true
     },
     {
       "image": "korea-54.jpg"
     },
     {
-      "image": "korea-55.jpg"
+      "image": "korea-55.jpg",
+      "sphere": true
     },
     {
       "image": "korea-56.jpg"
@@ -186,7 +192,7 @@
     },
     {
       "image": "korea-59.jpg",
-      "sphere": true
+      "sphere": false
     },
     {
       "image": "korea-60.jpg"
@@ -201,11 +207,13 @@
       "image": "korea-63.jpg"
     },
     {
-      "image": "korea-64.jpg"
+      "image": "korea-64.jpg",
+      "sphere": true
     }
   ],
   "notes_heading": "Thanks",
   "notes": "This album features a few remarkable individuals whom I must credit here. Thank you to MinJu Lee, Gwanu Lee, and Ben Nam (the adorable puppy). I must also not forget the hospitality of YeonCher Lee, JinSuk Choi, Hyolim Nam, GeumCher Bak, BoHyeon Nam, and GyeongChan Yu (Jimmy). Thank you for making my time in Korea special. I will never forget you.",
+  "hidden": false,
   "layout": {
     "seed": 21,
     "title_from": 8,
