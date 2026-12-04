@@ -163,7 +163,7 @@ for (const slug of fs.readdirSync(ALBUMS).sort()) {
     catch (e) { console.warn(`! ${slug}: could not read cover ${a.cover}, using the first photo instead`); }
   }
   albums.push({ slug, title: a.title || slug, year: String(a.year ?? ''), order: num(a.order, 0),
-    coverName: path.basename(a.cover || ''), notes: (a.notes || '').trim(), notesHeading: a.notes_heading || 'Notes', photos, cover, recipe: recipe(slug, a.layout) });
+    coverName: path.basename(a.cover || ''), sphereSet: list.some(p => 'sphere' in p), notes: (a.notes || '').trim(), notesHeading: a.notes_heading || 'Notes', photos, cover, recipe: recipe(slug, a.layout) });
 }
 albums.sort((x, y) => x.order - y.order || (+y.year || 0) - (+x.year || 0) || x.title.localeCompare(y.title));
 if (!albums.length) throw new Error('No albums with photos in content/albums');
@@ -181,14 +181,15 @@ const head = (title, desc, img, rel) => [
 ].filter(Boolean).join('\n');
 
 // sphere: each album's cover plus its sphere photos. Those are the photos ticked "On the sphere" in the editor,
-// or, if none are ticked, a few spread evenly through the album. Over the maximum, every album keeps its cover
+// or, in an album where no switch has ever been touched, a few spread evenly through it. Over the maximum, every album keeps its cover
 // and the remaining places are dealt out one per album in turn, so no album crowds out the others.
 const spread = (list, k) => [...Array(Math.min(k, list.length))].map((_, j) => list[Math.floor((j + 0.5) * list.length / Math.min(k, list.length))]);
 const sphereMax = Math.max(1, Math.round(num(site.sphere_max, SPHERE_MAX)));
 const picks = albums.map(a => {
   const rest = a.photos.filter(p => p !== a.cover && p.file !== a.coverName);   // the cover is already on
-  const chosen = rest.filter(p => p.sphere);
-  return chosen.length ? chosen : spread(rest, SPHERE_PER_ALBUM);
+  // once any photo in the album has been switched on or off in the editor, the switches decide exactly
+  // (all off = only the cover); an album nobody has touched gets a few photos spread through it
+  return a.sphereSet ? rest.filter(p => p.sphere) : spread(rest, SPHERE_PER_ALBUM);
 });
 const covers = Math.min(albums.length, sphereMax), quota = albums.map(() => 0);
 for (let left = sphereMax - covers, more = true; left > 0 && more;) {
