@@ -9,10 +9,33 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;800&display=swap" rel="stylesheet">
   <!-- the editor in the site's own style: same ground, ink, grain and type -->
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="admin.css?v={{CSS_V}}">
+  <!-- the version number changes on every build, so browsers never keep an old copy of the settings -->
+  <link href="config.yml?v={{CONFIG_V}}" type="text/yaml" rel="cms-config-url">
 </head>
 <body>
   <!-- Decap CMS reads config.yml next to this file. Pinned version: bump it deliberately. -->
   <script src="https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js"></script>
+  <script>
+  // Decap shows "Unknown" when the GitHub account has no display name; show the GitHub username instead
+  (() => {
+    let login = null;
+    const who = async () => {
+      if (login) return login;
+      try {
+        const { token } = JSON.parse(localStorage.getItem('decap-cms-user') || '{}');
+        if (!token) return null;
+        const r = await fetch('https://api.github.com/user', { headers: { authorization: `token ${token}` } });
+        if (r.ok) login = (await r.json()).login;
+      } catch {}
+      return login;
+    };
+    new MutationObserver(async () => {
+      const el = [...document.querySelectorAll('[class*="-DropdownList"] *, [class*="-AvatarDropdownButton"] *')]
+        .find(e => !e.children.length && e.textContent.trim() === 'Unknown');
+      if (el) el.textContent = (await who()) || 'Signed in';
+    }).observe(document.body, { childList: true, subtree: true });
+  })();
+  </script>
 </body>
 </html>

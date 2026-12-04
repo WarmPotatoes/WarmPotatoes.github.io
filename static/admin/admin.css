@@ -82,7 +82,8 @@ input::placeholder,textarea::placeholder{color:var(--mute)!important;opacity:.8}
 [class*="-ListControl"],[class*="-ObjectControl"],[class*="-StyledWidget"]{background:var(--field)!important}
 [class*="-TopBar-"]:not([class*="-TopBarButton"]),[class*="-TopBarContainer"],[class*="-StyledListItemTopBar"],[class*="-NestedObjectLabel"]{background:var(--tile)!important;color:var(--ink)!important;border-color:var(--rule2)!important}
 [class*="-ListItem"],[class*="-StyledListElement"]{background:var(--field)!important;border-color:var(--rule)!important}
-[class*="-ImageWrapper"],[class*="-StyledImage"],[class*="-StyledThumbnailImage"]{background:var(--tile)!important;border-radius:4px!important}
+/* background-COLOR only: the grid cards draw their photo as a background image */
+[class*="-ImageWrapper"],[class*="-StyledImage"],[class*="-StyledThumbnailImage"]{background-color:var(--tile)!important;border-radius:4px!important}
 /* on / off switch */
 [class*="-ToggleBackground"]{background:var(--rule2)!important}
 [class*="-ToggleContainer"][aria-checked="true"] [class*="-ToggleBackground"]{background:var(--acc)!important}
@@ -93,7 +94,7 @@ input::placeholder,textarea::placeholder{color:var(--mute)!important;opacity:.8}
 
 /* ---------- entry cards in grid view, media library ---------- */
 [class*="-ListCard-"]:hover,[class*="-GridCard"]:hover{border-color:var(--ink)!important}
-[class*="-CardImageWrapper"],[class*="-CardImage"]{background:var(--tile)!important}
+[class*="-CardImageWrapper"],[class*="-CardImage"]{background-color:var(--tile)!important}
 [class*="-LibraryTop"],[class*="-StyledModal"] h1{color:var(--ink)!important}
 
 
@@ -149,3 +150,12 @@ input::placeholder,textarea::placeholder{color:var(--mute)!important;opacity:.8}
   [class*="-ToolbarSectionMain"]{padding:0 8px!important;min-width:0}
   [class*="-ToolbarSectionMeta"]{display:none!important}
 }
+
+/* entry cards (list and grid view): Decap paints the title area white */
+[class*="-GridCard"],[class*="-GridCardLink"],[class*="-ListCardLink"],[class*="-CardBody"]{background-color:var(--panel)!important;color:var(--ink)!important}
+[class*="-GridCard"]{border:1px solid var(--rule)!important;box-shadow:none!important;border-radius:6px!important;overflow:hidden}
+[class*="-GridCard"]:hover{border-color:var(--ink)!important}
+[class*="-CardHeading"],[class*="-ListCardTitle"]{color:var(--ink)!important;font-weight:500!important}
+[class*="-GridCard"] [class*="-StyledImage"]{border-radius:0!important}
+[class*="-CollectionLabel"]{color:var(--mute)!important}
+[class*="-AvatarDropdownButton"]+*,[class*="-DropdownList"]{background:var(--panel)!important}

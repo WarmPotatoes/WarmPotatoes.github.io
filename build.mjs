@@ -239,11 +239,17 @@ fs.writeFileSync(path.join(OUT, 'contact', 'index.html'), fill(read(path.join(RO
 
 // static files, then the CMS config with this repository filled in
 fs.cpSync(path.join(ROOT, 'static'), OUT, { recursive: true });
+// the not-found page can be served at any depth, so its home link is absolute
+fs.writeFileSync(path.join(OUT, '404.html'), fill(read(path.join(ROOT, 'static', '404.html')),
+  { HOME: siteUrl ? new URL(siteUrl + '/').pathname : '/' }));
 const cfg = fill(read(path.join(ROOT, 'static', 'admin', 'config.yml')), {
   REPO: repo, BRANCH: process.env.SITE_BRANCH || 'main',
   OAUTH_URL: (process.env.DECAP_OAUTH_URL || 'https://YOUR-WORKER.workers.dev').replace(/\/+$/, ''),
   SITE_URL: siteUrl || 'https://example.com',
 });
 fs.writeFileSync(path.join(OUT, 'admin', 'config.yml'), cfg);
+const ver = t => crypto.createHash('sha1').update(t).digest('hex').slice(0, 10);
+fs.writeFileSync(path.join(OUT, 'admin', 'index.html'), fill(read(path.join(ROOT, 'static', 'admin', 'index.html')),
+  { CONFIG_V: ver(cfg), CSS_V: ver(read(path.join(ROOT, 'static', 'admin', 'admin.css'))) }));
 fs.writeFileSync(DIMS_FILE, JSON.stringify(dims));
 console.log(`Built ${albums.length} albums, ${albums.reduce((n, a) => n + a.photos.length, 0)} photos → _site/  (CMS repo: ${repo})`);
