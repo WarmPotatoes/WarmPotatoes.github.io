@@ -49,7 +49,7 @@ collections:
     slug: '{{title}}'
     preview_path: 'albums/{{dirname}}/'   # the "View live" button opens the album's page
     identifier_field: title
-    summary: '{{order}} · {{title}} · {{year}}'
+    summary: '{{order}}. {{title}}, {{fields.year}}'   # fields.year: a bare {{year}} means the year of a date field, which albums don't have
     sortable_fields: ['order', 'title', 'year']
     editor:
       preview: false
