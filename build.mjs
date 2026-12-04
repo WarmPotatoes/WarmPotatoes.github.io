@@ -152,18 +152,20 @@ for (const slug of fs.readdirSync(ALBUMS).sort()) {
     const f = path.join(dir, path.basename(p.image));
     if (!fs.existsSync(f)) { console.warn(`! ${slug}: missing photo ${p.image}`); continue; }
     // one unreadable photo (an iPhone HEIC, a half-finished upload) must not stop the whole site from updating
-    try { photos.push({ ...(await webPhoto(f, webPath(`photos/${slug}`, f))), alt: p.alt || '', sphere: !!p.sphere, file: path.basename(p.image) }); }
+    try { photos.push({ ...(await webPhoto(f, webPath(`photos/${slug}`, f))), alt: p.alt || '', sphere: !!p.sphere, isCover: !!p.cover, file: path.basename(p.image) }); }
     catch (e) { console.warn(`! ${slug}: could not read ${p.image}, left out (${e.message.split('\n')[0]}). Upload it as a JPEG or PNG.`); }
   }
   if (!photos.length) { console.warn(`! ${slug}: no photos yet, left out`); continue; }
-  const coverFile = a.cover && path.join(dir, path.basename(a.cover));
-  let cover = photos[0];
+  // the cover: the photo marked "Album cover" in the editor; else the album's older separate cover image; else the first photo
+  const marked = photos.find(p => p.isCover);
+  const coverFile = !marked && a.cover && path.join(dir, path.basename(a.cover));
+  let cover = marked || photos[0];
   if (coverFile && fs.existsSync(coverFile)) {
     try { cover = await webPhoto(coverFile, webPath(`photos/${slug}`, '_cover-' + path.basename(a.cover))); }
     catch (e) { console.warn(`! ${slug}: could not read cover ${a.cover}, using the first photo instead`); }
   }
   albums.push({ slug, title: a.title || slug, year: String(a.year ?? ''), order: num(a.order, 0),
-    coverName: path.basename(a.cover || ''), sphereSet: list.some(p => 'sphere' in p), notes: (a.notes || '').trim(), notesHeading: a.notes_heading || 'Notes', photos, cover, recipe: recipe(slug, a.layout) });
+    coverName: marked ? marked.file : path.basename(a.cover || ''), sphereSet: list.some(p => 'sphere' in p), notes: (a.notes || '').trim(), notesHeading: a.notes_heading || 'Notes', photos, cover, recipe: recipe(slug, a.layout) });
 }
 albums.sort((x, y) => x.order - y.order || (+y.year || 0) - (+x.year || 0) || x.title.localeCompare(y.title));
 if (!albums.length) throw new Error('No albums with photos in content/albums');
@@ -270,6 +272,7 @@ const thumbs = {};
 for (const a of albums) {
   for (const p of a.photos) thumbs[`${a.slug}/${p.file}`] = '../' + p.sm;
   if (a.coverName) thumbs[`${a.slug}/${a.coverName}`] = '../' + a.cover.sm;
+  thumbs[`cover:${a.slug}`] = '../' + a.cover.sm;   // the album's picture in the editor's album list
 }
 fs.writeFileSync(path.join(OUT, 'admin', 'thumbs.json'), JSON.stringify(thumbs));
 fs.writeFileSync(path.join(OUT, 'admin', 'index.html'), fill(read(path.join(ROOT, 'static', 'admin', 'index.html')),
