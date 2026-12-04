@@ -123,6 +123,10 @@
         const add = list.querySelector('[class*="-AddButton"]');
         if (add) for (const t of add.childNodes) if (t.nodeType === 3 && t.nodeValue === 'Add photo') t.nodeValue = 'Add photos';
         const cards = [];
+        // no photo switched on as the cover: the site uses the first photo, so the editor says so on that card
+        const coverOf = item => { const sw = item.querySelector('[id^="cover-field"]'); const l = item.querySelector(':scope > [class*="-NestedObjectLabel"]'); return sw ? on(sw) : !!l && l.textContent.includes(' (cover)'); };
+        const listed = [...list.querySelectorAll(':scope [class*="-ListItem"]')].filter(i => !i.parentElement.closest('[class*="-ListItem"]') && i.querySelector(':scope > [class*="-NestedObjectLabel"]'));
+        const autoCover = !listed.some(coverOf) && listed[0];
         for (const item of list.querySelectorAll(':scope [class*="-ListItem"]')) {
           if (item.parentElement.closest('[class*="-ListItem"]')) continue;
           const bar = item.querySelector(':scope > [class*="-StyledListItemTopBar"]');
@@ -144,14 +148,17 @@
           for (let again = true; again;) { again = false; for (const x of SUFFIXES) if (file.endsWith(x)) { file = file.slice(0, -x.length); again = true; } }
           const isCover = coverSw ? on(coverSw) : label.textContent.includes(' (cover)');
           const onSphere = sphereSw ? on(sphereSw) : label.textContent.endsWith(' (on the sphere)');
-          cards.push({ item, coverSw, sphereSw, isCover });
-          item.classList.toggle('is-cover', isCover);
+          const isAuto = item === autoCover;
+          const asCover = isCover || isAuto;
+          cards.push({ item, coverSw, sphereSw, isCover, isAuto });
+          item.classList.toggle('is-cover', asCover);
+          item.classList.toggle('auto-cover', isAuto);
           if (sphereSw) {
-            const lockNote = isCover ? 'On the sphere: always on for the album cover' : null;
-            if (sphereSw.getAttribute('aria-disabled') !== (isCover ? 'true' : null)) { if (isCover) sphereSw.setAttribute('aria-disabled', 'true'); else sphereSw.removeAttribute('aria-disabled'); }
+            const lockNote = isCover ? 'On the sphere: always on for the album cover' : isAuto ? 'On the sphere: always on while this photo is the automatic album cover' : null;
+            if (sphereSw.getAttribute('aria-disabled') !== (asCover ? 'true' : null)) { if (asCover) sphereSw.setAttribute('aria-disabled', 'true'); else sphereSw.removeAttribute('aria-disabled'); }
             if (sphereSw.getAttribute('title') !== lockNote) { if (lockNote) sphereSw.setAttribute('title', lockNote); else sphereSw.removeAttribute('title'); }
           }
-          item.classList.toggle('on-sphere', onSphere || isCover);
+          item.classList.toggle('on-sphere', onSphere || asCover);
           let face = item.querySelector(':scope > .pcard-face');
           if (!face) {
             face = document.createElement('button');
@@ -162,13 +169,13 @@
             face.querySelector('img').addEventListener('error', () => face.classList.add('no-thumb'));
             item.appendChild(face);
           }
-          const what = isCover ? 'album cover' : onSphere ? 'on the sphere' : '';
+          const what = isCover ? 'album cover' : isAuto ? 'album cover, chosen automatically' : onSphere ? 'on the sphere' : '';
           const aria = `${file}${what ? ', ' + what : ''}: open its settings`;
           if (face.getAttribute('aria-label') !== aria) face.setAttribute('aria-label', aria);
           const name = face.querySelector('.pcard-name');
           if (name.textContent !== file) name.textContent = file;
           const mark = face.querySelector('.pcard-mark');
-          const markHTML = isCover ? 'Cover' : 'On the sphere';
+          const markHTML = isCover ? 'Cover' : isAuto ? 'Cover (automatic)' : 'On the sphere';
           if (mark.innerHTML !== markHTML) mark.innerHTML = markHTML;
           // the site's small copy when there is one; otherwise the image Decap already loaded (a photo just uploaded)
           const own = fields && fields.querySelector('[class*="-ImageWrapper"] img');
@@ -188,7 +195,7 @@
         }
         // one cover per album, and the cover is always on the sphere (changed in Decap's data, as if switched by hand)
         const covers = cards.filter(c => c.isCover);
-        const keep = covers.length > 1 ? (covers.find(c => c.item.dataset.cover !== 'true') || covers[0]) : covers[0];   // the one just switched on
+        const keep = covers.length > 1 ? (covers.find(c => c.item.dataset.cover !== 'true') || covers[0]) : covers[0] || cards.find(c => c.isAuto);   // the one just switched on, or the automatic cover
         const fix = covers.length > 1 || (keep && keep.sphereSw && !on(keep.sphereSw));
         const store = fix && !(fixing > performance.now()) && decapStore();
         if (store) {
@@ -196,7 +203,7 @@
           const at = cards.indexOf(keep);
           if (value && value.size === cards.length) {
             fixing = performance.now() + 400;
-            const next = value.map((p, i) => (i === at ? p.set('cover', true).set('sphere', true) : p.get('cover') ? p.set('cover', false) : p));
+            const next = value.map((p, i) => (i === at ? (keep.isAuto ? p.set('sphere', true) : p.set('cover', true).set('sphere', true)) : p.get('cover') ? p.set('cover', false) : p));
             const field = store.getState().collections.get(store.getState().entryDraft.getIn(['entry', 'collection'])).get('fields').find(f => f.get('name') === 'photos');
             store.dispatch({ type: 'DRAFT_CHANGE_FIELD', payload: { field, value: next, metadata: {}, entries: [] } });
           }
